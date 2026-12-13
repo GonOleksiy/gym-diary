@@ -1019,7 +1019,7 @@ const vWorkout=()=>{const d=D();
  ${list.length?list.map(e=>card(e,dr,sk)).join(''):`<div class="empty"><p>${T('dayEmpty')}</p><a class="btn pri" href="#program">${T('addExs')}</a></div>`}
  <button class="btn wide" data-a="addtoday">${T('addToday')}</button>
  <label for="note">${T('woNote')}</label><textarea id="note" rows="2" placeholder="${T('woNotePh')}">${esc(dr._note||'')}</textarea>
- <button class="btn pri wide lg" data-a="finish">${T('finish')}</button>`};
+ <button class="btn wide" data-a="itopen">${T('itH')}</button><button class="btn pri wide lg" data-a="finish">${T('finish')}</button>`};
 
 const edSub=e=>{const m=meta(e);return`${MN(m.m)} · ${e.s||1}×${rngTxt(e)} ${unit(m.t)} · ${restTxt(e.rest)}`};
 const edRow=(e,i)=>{const m=meta(e),id=esc(e.id);return`<details class="ed" data-x="${id}" ${OPEN.has(e.id)?'open':''}><summary>${thumb(libOf(e))}<span class="lt"><b>${i+1}. ${esc(nm(e.n))}</b><small>${esc(edSub(e))}</small></span></summary><div class="edb">
@@ -1054,12 +1054,12 @@ const vProgram=()=>{const d=PD();
  <h2 class="h">${T('allProg')}</h2><div class="row"><button class="btn" data-a="addday">${T('newDay')}</button><button class="btn" data-a="tplprog">${T('saveProgTpl')}</button><a class="btn" href="#library">${T('readyTpl')}</a></div><div class="row" style="margin-top:8px"><button class="btn pri" data-a="pshare">${T('shareProg')}</button><button class="btn" data-a="pimp">${T('impProg')}</button></div>`+settingsH()};
 
 const libList=(q,f,act,exl,dayM,quick)=>{q=key(q);const ex=new Set((exl||[]).map(key)),isM=!!MU[f];
- const items=LIB().filter(l=>!ex.has(key(l.n))&&(!q||key(nm(l.n)).includes(q)||key(l.n).includes(q))&&(!f||isM||(f==='@day'?dayM.includes(l.m):l.m===f)));
+ const items=LIB().filter(l=>!ex.has(key(l.n))&&(!q||key(nm(l.n)).includes(q)||key(l.n).includes(q))&&(!f||isM||f==='★'||(f==='@day'?dayM.includes(l.m):l.m===f))&&(f!=='★'||isFav(l.n))&&(act!=='lex'||!S.leq||l.eq===S.leq));
  let groups;
  if(isM){const pm=items.filter(l=>musOf(l).p.includes(f)),sm=items.filter(l=>!musOf(l).p.includes(f)&&musOf(l).s.includes(f));groups=[[T('mainFor')+': '+MUN(f),pm],[T('alsoWork'),sm]].filter(x=>x[1].length)}
- else groups=(f&&f!=='@day'?[f]:f==='@day'?dayM:[...MG,'Інше']).map(m=>[MN(m),items.filter(l=>l.m===m)]).filter(x=>x[1].length);
- if(!groups.length)return`<p class="mut">${T('notFound')}</p>`;
- return groups.map(([m,a])=>`<div class="gh">${esc(m)}</div>`+a.map(l=>{const main=`<button class="li" data-a="${act}" data-n="${esc(l.n)}">${thumb(l)}<span class="lt">${esc(nm(l.n))}<small>${EQN(l.eq)}${l.t!=='wr'?' · '+TYN(l.t):''}${l.own?' · '+T('mine'):''}</small></span>${quick?'':'<span class="plus" aria-hidden="true">›</span>'}</button>`;
+ else groups=(f&&f!=='@day'&&f!=='★'?[f]:f==='@day'?dayM:[...MG,'Інше']).map(m=>[MN(m),items.filter(l=>l.m===m)]).filter(x=>x[1].length);
+ if(!groups.length)return`<p class="mut">${f==='★'?T('favE'):T('notFound')}</p>`;
+ return groups.map(([m,a])=>`<div class="gh">${esc(m)}</div>`+a.map(l=>{const main=`<button class="li" data-a="${act}" data-n="${esc(l.n)}">${thumb(l)}<span class="lt">${esc(nm(l.n))}<small>${EQN(l.eq)}${l.t!=='wr'?' · '+TYN(l.t):''}${l.own?' · '+T('mine'):''}${isFav(l.n)?' · ★':''}</small></span>${quick?'':'<span class="plus" aria-hidden="true">›</span>'}</button>`;
   return quick?`<div class="pk">${main}<button class="addq" data-a="pick" data-n="${esc(l.n)}" aria-label="${esc(PK&&PK.btn||T('choose'))}: ${esc(nm(l.n))}">+</button></div>`:main}).join('')).join('')};
 
 const tMus=t=>[...new Set(t.days.flatMap(d=>d.ex.map(x=>meta(x).m)))];
@@ -1068,7 +1068,7 @@ const vLibrary=()=>{
  if(S.libTab==='sci')return sciHtml();
  if(S.libTab==='ex')return`<div class="mapbox"><div class="mapfig">${bodyMap({on:new Set(MU[S.lf]?[S.lf]:GM[S.lf]||[])})}</div><div class="mut sm">${MU[S.lf]?`<b>${esc(MUN(S.lf))}.</b> ${esc(MU[S.lf][3+LI])}`:T('mapL')}</div></div>
   <input id="lq" type="search" placeholder="${T('search',LIB().length)}" value="${esc(S.lq)}" autocomplete="off" aria-label="${T('searchEx')}">
-  <div class="fchips">${['',...MG].map(m=>`<button data-a="lf" data-f="${esc(m)}" aria-pressed="${S.lf===m}">${m?esc(MN(m)):T('all')}</button>`).join('')}</div>
+  <div class="fchips">${['','★',...MG].map(m=>`<button data-a="lf" data-f="${esc(m)}" aria-pressed="${S.lf===m}">${m==='★'?'★ '+T('favs'):m?esc(MN(m)):T('all')}</button>`).join('')}</div><div class="fchips">${['',...Object.keys(EQ)].map(k=>`<button data-a="leq" data-v="${k}" aria-pressed="${(S.leq||'')===k}">${k?EQN(k):T('eqAll')}</button>`).join('')}</div>
   ${SM?`<button class="btn wide pri" data-a="aifind">${T('aiFind')}</button>`:''}<button class="btn wide" data-a="newex">${T('ownEx')}</button><div id="ll">${libList(S.lq,S.lf,'lex',[],[])}</div>`;
  return`<button class="btn wide" data-a="tplprog">${T('saveMyProg')}</button><div class="row"><button class="btn pri" data-a="pshare">${T('shareProg')}</button><button class="btn" data-a="pimp">${T('impProg')}</button></div>
  <h2 class="h">${T('myTpl')}</h2>${S.tpl.length?S.tpl.map(tc).join(''):`<p class="mut">${T('myTplE')}</p>`}
@@ -1176,7 +1176,7 @@ setInterval(()=>{if(V!=='workout')return;const d=D(),el=$('el');if(d&&el)el.text
 
 /* ---------- picker: body map → exercises with illustrations → choose ---------- */
 const pkList=()=>libList(PK.q,PK.f,'pkdet',typeof PK.ex==='function'?PK.ex():PK.ex||[],PK.dayM||[],1);
-const pkHtml=()=>{const dmus=PK.dayM||[],fs=[...(dmus.length?[['@day',T('forDay')]]:[]),['',T('all')],...MG.map(m=>[m,MN(m)])];
+const pkHtml=()=>{const dmus=PK.dayM||[],fs=[...(dmus.length?[['@day',T('forDay')]]:[]),['',T('all')],['★','★ '+T('favs')],...MG.map(m=>[m,MN(m)])];
  const on=new Set(MU[PK.f]?[PK.f]:PK.f==='@day'?dmus.flatMap(m=>GM[m]||[]):GM[PK.f]||[]);
  return(PK.top?PK.top():'')+`<div class="pkmap">${bodyMap({on})}</div>${MU[PK.f]?`<p class="cue sm"><b>${esc(MUN(PK.f))}.</b> ${esc(MU[PK.f][3+LI])}</p>`:`<p class="mut sm">${T('tapMus')}</p>`}<div class="fchips">${fs.map(([v,l])=>`<button data-a="pkf" data-f="${esc(v)}" aria-pressed="${PK.f===v}">${esc(l)}</button>`).join('')}</div><input id="pkq" type="search" placeholder="${T('searchEx')}" value="${esc(PK.q)}" autocomplete="off" aria-label="${T('searchEx')}"><div id="pkl">${pkList()}</div>${SM?`<button class="btn wide pri" data-a="aifind">${T('aiFind')}</button>`:''}<button class="btn wide" data-a="newex">${T('createEx')}</button>`};
 const picker=o=>{PK={q:'',f:'',btn:T('choose'),...o};openSheet(o.title,pkHtml())};
@@ -1187,7 +1187,7 @@ const exForm=m=>`<label for="nn">${T('fName')}</label><input id="nn" autocomplet
  <button class="btn pri wide" data-a="nsave">${T('saveLib')}</button>`;
 const swapTo=(pe,l)=>Object.assign(pe,{n:l.n,m:l.m,t:l.t,bar:!!l.bar});
 const exSheet=l=>{const inP=S.days.filter(d=>d.ex.some(e=>key(e.n)===key(l.n))).map(d=>d.name),b=best(l.n);
- openSheet(nm(l.n),`${howHtml(l)}${l.own?`<p class="mut">${T('yourEx')}</p>`:''}${inP.length?`<p>${T('inProgL')}${esc(inP.join(', '))}</p>`:''}${b?`<p>${T('record')}: <b>${esc(fmtSet(b.t,[b.w,b.r]))}</b> (${dm(b.date)})</p>`:''}
+ openSheet(nm(l.n),`${howHtml(l)}<button class="btn wide" data-a="fav" data-n="${esc(l.n)}">${isFav(l.n)?T('favOn'):T('favAdd')}</button>${l.own?`<p class="mut">${T('yourEx')}</p>`:''}${inP.length?`<p>${T('inProgL')}${esc(inP.join(', '))}</p>`:''}${b?`<p>${T('record')}: <b>${esc(fmtSet(b.t,[b.w,b.r]))}</b> (${dm(b.date)})</p>`:''}
  <label for="exday">${T('addToDay')}</label><div class="bw"><select id="exday">${S.days.map(d=>`<option value="${esc(d.id)}" ${d===PD()?'selected':''}>${esc(d.name)}</option>`).join('')}</select><button class="btn pri" data-a="exadd" data-n="${esc(l.n)}">${T('add')}</button></div>
  <button class="btn wide" data-a="exprog" data-n="${esc(l.n)}">${T('progRec')}</button>${l.own?`<button class="btn wide danger" data-a="libdel" data-n="${esc(l.n)}">${T('delLib')}</button>`:''}
  <h3 class="gh">${T('similar')}${esc(MN(l.m).toLowerCase())}</h3>${LIB().filter(x=>x.m===l.m&&x.n!==l.n).map(x=>`<button class="li" data-a="lex" data-n="${esc(x.n)}">${thumb(x)}<span class="lt">${esc(nm(x.n))}<small>${EQN(x.eq)}</small></span><span class="plus" aria-hidden="true">›</span></button>`).join('')}`)};
@@ -1569,6 +1569,33 @@ Object.assign(ACT,{
 const fdbUpd=()=>{const el=$('fdbg'),o=$('fdbo');if(!el||!o)return;const x=FDB[+el.dataset.i],g=num(el.value);o.textContent=g>0?macroTxt(fdbCalc(x,g)):''};
 document.addEventListener('input',ev=>{const t=ev.target;if(t.id==='fdbq')$('fdbl').innerHTML=fdbList(t.value);else if(t.id==='fdbg')fdbUpd()});
 useKey();
+
+/* ---------- favourites, equipment filter, interval timer ---------- */
+Object.assign(TX,{favs:['Обрані','Избранные'],favAdd:['☆ Додати в обрані','☆ Добавить в избранное'],favOn:['★ В обраних (прибрати)','★ В избранном (убрать)'],favAdded:['Додано в обрані','Добавлено в избранное'],favE:['Позначте вправи зірочкою ★ у їхній картці — вони з’являться тут.','Отметьте упражнения звёздочкой ★ в их карточке — они появятся здесь.'],
+ eqAll:['Будь-яке обладнання','Любое оборудование'],
+ itH:['⏱ Інтервальний таймер','⏱ Интервальный таймер'],itP:['Для HIIT, табати, кардіо чи планок: робота — відпочинок — повтор. Сигнал на кожній зміні.','Для HIIT, табаты, кардио или планок: работа — отдых — повтор. Сигнал на каждой смене.'],
+ itWork:['Робота, с','Работа, с'],itRest:['Відпочинок, с','Отдых, с'],itRounds:['Раундів','Раундов'],itStart:['Старт','Старт'],itStop:['Стоп','Стоп'],itGo:['РОБОТА','РАБОТА'],itRelax:['ВІДПОЧИНОК','ОТДЫХ'],itPrep:['ПРИГОТУЙТЕСЯ','ПРИГОТОВЬТЕСЬ'],itDone:['Готово! 💪','Готово! 💪'],itRound:[(a,b)=>`Раунд ${a} з ${b}`,(a,b)=>`Раунд ${a} из ${b}`],
+ itPre:['Пресети','Пресеты']});
+const FAV=()=>{if(!Array.isArray(S.fav))S.fav=[];return new Set(S.fav)};
+const isFav=n=>FAV().has(n);
+let IT=null;
+const itView=()=>{if(!IT)return'';const ph=IT.ph,left=Math.max(0,Math.ceil((IT.end-Date.now())/1000)),col=ph==='w'?'var(--red)':ph==='r'?'var(--grn)':'var(--blue)';
+ return`<div style="text-align:center;padding:16px 0"><div class="mut">${T('itRound',Math.min(IT.r,IT.n),IT.n)}</div><div style="font-size:22px;font-weight:800;color:${col};margin-top:6px">${ph==='d'?T('itDone'):T(ph==='w'?'itGo':ph==='r'?'itRelax':'itPrep')}</div><div style="font-size:84px;font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums">${ph==='d'?'✓':left}</div></div>${ph==='d'?'':`<button class="btn danger wide lg" data-a="itstop">${T('itStop')}</button>`}`};
+const itTick=()=>{if(!IT)return;const now=Date.now();
+ if(now>=IT.end&&IT.ph!=='d'){if(IT.ph==='p'||IT.ph==='r'){if(IT.ph==='r')IT.r++;IT.ph='w';IT.end=now+IT.w*1000}else if(IT.r>=IT.n){IT.ph='d';clearInterval(IT.t)}else if(IT.rs>0){IT.ph='r';IT.end=now+IT.rs*1000}else{IT.r++;IT.end=now+IT.w*1000}
+  beep();try{navigator.vibrate&&navigator.vibrate(IT.ph==='d'?[200,100,200,100,400]:250)}catch(e){}}
+ const el=$('itbox');if(el)el.innerHTML=itView();else{clearInterval(IT.t);IT=null}};
+const itForm=()=>{const v=S.it||{w:30,r:15,n:8};return`<p class="mut">${T('itP')}</p><div class="grid2"><div><label for="itw">${T('itWork')}</label><input id="itw" inputmode="numeric" value="${v.w}"></div><div><label for="itr">${T('itRest')}</label><input id="itr" inputmode="numeric" value="${v.r}"></div></div><label for="itn">${T('itRounds')}</label><input id="itn" inputmode="numeric" value="${v.n}">
+ <label>${T('itPre')}</label><div class="fchips">${[['Tabata',20,10,8],['30/15 × 10',30,15,10],['40/20 × 8',40,20,8],['EMOM 1′ × 10',60,0,10],['Планка 3×60',60,60,3]].map(([l,w,r,n])=>`<button data-a="itpre" data-w="${w}" data-r="${r}" data-n="${n}">${esc(l)}</button>`).join('')}</div>
+ <button class="btn pri wide lg" data-a="itgo">${T('itStart')}</button><div id="itbox"></div>`};
+Object.assign(ACT,{
+ fav:t=>{const n=t.dataset.n,f=FAV();if(f.has(n))f.delete(n);else{f.add(n);toast(T('favAdded'))}S.fav=[...f];saveLocal();t.textContent=f.has(n)?T('favOn'):T('favAdd');if(V==='library'&&S.libTab==='ex'&&$('ll'))$('ll').innerHTML=libList(S.lq,S.lf,'lex',[],[])},
+ leq:t=>{S.leq=t.dataset.v;saveLocal();render()},
+ itopen:()=>{unlock();openSheet(T('itH').replace('⏱ ',''),itForm())},
+ itpre:t=>{$('itw').value=t.dataset.w;$('itr').value=t.dataset.r;$('itn').value=t.dataset.n},
+ itgo:()=>{unlock();const w=Math.max(5,parseInt($('itw').value)||30),r=Math.max(0,parseInt($('itr').value)||0),n=Math.max(1,parseInt($('itn').value)||1);S.it={w,r,n};saveLocal();
+  if(IT)clearInterval(IT.t);IT={w,rs:r,n,r:1,ph:'p',end:Date.now()+5000};IT.t=setInterval(itTick,250);wake();itTick()},
+ itstop:()=>{if(IT){clearInterval(IT.t);IT=null}closeSheet()}});
 
 /* ---------- share programs with friends: link, file or code ---------- */
 Object.assign(TX,{
