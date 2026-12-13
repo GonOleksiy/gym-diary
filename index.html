@@ -322,7 +322,7 @@ p.cue.sm{margin:4px 0}
 </nav>
 
 <div class="sheet" id="sheet" hidden><div class="sbg" data-close></div><div class="sbox" role="dialog" aria-modal="true" aria-labelledby="sht"><div class="shead"><h2 id="sht"></h2><button class="x" data-close id="sx" aria-label="Закрити">✕</button></div><div class="sbody" id="sbody"></div></div></div>
-<input type="file" id="fimg" accept="image/*" hidden>
+<input type="file" id="fimg" accept="image/*" hidden><input type="file" id="ffile" accept=".json,.txt,application/json,text/plain" hidden>
 <div class="toast" id="toast" role="status"><span id="tmsg"></span><button id="undo">Повернути</button></div>
 
 <script>
@@ -1025,10 +1025,10 @@ const settingsH=()=>`<h2 class="h">${T('settings')}</h2><div class="grid2"><div>
  <label>${T('theme')}</label><div class="seg2 three" role="group" aria-label="${T('theme')}">${[['auto','thA'],['light','thL'],['dark','thD']].map(([k,l])=>`<button data-a="theme" data-v="${k}" aria-pressed="${(S.set.theme||'auto')===k}">${T(l)}</button>`).join('')}</div>
  <label for="setgoal">${T('goal')}</label><select id="setgoal">${[1,2,3,4,5,6,7].map(v=>`<option value="${v}" ${(S.set.goal||3)==v?'selected':''}>${v} ${T('perW')}</option>`).join('')}</select>
  <label class="cb"><input type="checkbox" id="setsnd" ${S.set.sound?'checked':''}> ${T('sound')}</label>
- <h2 class="h">${T('backup')}</h2><p class="mut">${T('backupP')}</p><div class="row"><button class="btn" data-a="bcopy">${T('copyD')}</button><button class="btn" data-a="brest">${T('restD')}</button></div>`;
+ <h2 class="h">${T('backup')}</h2><p class="mut">${T('backupP')}</p><div class="row"><button class="btn" data-a="bcopy">${T('copyD')}</button><button class="btn" data-a="brest">${T('restD')}</button></div><div class="row" style="margin-top:8px"><button class="btn" data-a="bkfile">${T('bkFile')}</button><button class="btn" data-a="bkopen">${T('bkOpen')}</button></div>`;
 
 const vProgram=()=>{const d=PD();
- if(!d)return`<div class="empty"><h2>${T('progEmpty')}</h2><p class="mut">${T('progEmptyP')}</p><button class="btn pri wide" data-a="addday">${T('newDay')}</button><a class="btn wide" href="#library">${T('readyTpl')}</a></div>`+settingsH();
+ if(!d)return`<div class="empty"><h2>${T('progEmpty')}</h2><p class="mut">${T('progEmptyP')}</p><button class="btn pri wide" data-a="addday">${T('newDay')}</button><a class="btn wide" href="#library">${T('readyTpl')}</a><button class="btn wide" data-a="pimp">${T('impProg')}</button></div>`+settingsH();
  const ms=dayMus(d),names=new Set(d.ex.map(e=>key(e.n))),sug=[];
  ms.filter(m=>m!=='Кардіо').forEach(m=>LIB().filter(l=>l.m===m&&!names.has(key(l.n))).slice(0,3).forEach(l=>sug.push(l)));
  return`<label for="dn">${T('dayName')}</label><input id="dn" value="${esc(d.name)}" autocomplete="off" style="margin-bottom:12px">
@@ -1036,8 +1036,8 @@ const vProgram=()=>{const d=PD();
  <h2 class="h">${T('exs')}</h2>${d.ex.map(edRow).join('')||`<p class="mut">${T('dayEmpty')}</p>`}
  <button class="btn pri wide" data-a="addex">${T('addEx')}</button>
  ${sug.length?`<h2 class="h">${T('sugH')}</h2><p class="mut">${T('sugP')}</p>${sug.map(l=>`<div class="pk"><button class="li" data-a="lex" data-n="${esc(l.n)}">${thumb(l)}<span class="lt">${esc(nm(l.n))}<small>${esc(MN(l.m))} · ${EQN(l.eq)}</small></span></button><button class="addq" data-a="sugadd" data-n="${esc(l.n)}" aria-label="${T('add')}: ${esc(nm(l.n))}">+</button></div>`).join('')}`:''}
- <h2 class="h">${T('day')}</h2><div class="row"><button class="btn" data-a="dmove" data-d="-1">${T('earlier')}</button><button class="btn" data-a="dmove" data-d="1">${T('later')}</button><button class="btn" data-a="dtpl">${T('saveTpl')}</button><button class="btn danger" data-a="ddel">${T('delDay')}</button></div>
- <h2 class="h">${T('allProg')}</h2><div class="row"><button class="btn" data-a="addday">${T('newDay')}</button><button class="btn" data-a="tplprog">${T('saveProgTpl')}</button><a class="btn" href="#library">${T('readyTpl')}</a></div>`+settingsH()};
+ <h2 class="h">${T('day')}</h2><div class="row"><button class="btn" data-a="dmove" data-d="-1">${T('earlier')}</button><button class="btn" data-a="dmove" data-d="1">${T('later')}</button><button class="btn" data-a="dtpl">${T('saveTpl')}</button><button class="btn" data-a="dshare">${T('shareDay')}</button><button class="btn danger" data-a="ddel">${T('delDay')}</button></div>
+ <h2 class="h">${T('allProg')}</h2><div class="row"><button class="btn" data-a="addday">${T('newDay')}</button><button class="btn" data-a="tplprog">${T('saveProgTpl')}</button><a class="btn" href="#library">${T('readyTpl')}</a></div><div class="row" style="margin-top:8px"><button class="btn pri" data-a="pshare">${T('shareProg')}</button><button class="btn" data-a="pimp">${T('impProg')}</button></div>`+settingsH()};
 
 const libList=(q,f,act,exl,dayM,quick)=>{q=key(q);const ex=new Set((exl||[]).map(key)),isM=!!MU[f];
  const items=LIB().filter(l=>!ex.has(key(l.n))&&(!q||key(nm(l.n)).includes(q)||key(l.n).includes(q))&&(!f||isM||(f==='@day'?dayM.includes(l.m):l.m===f)));
@@ -1056,7 +1056,7 @@ const vLibrary=()=>{
   <input id="lq" type="search" placeholder="${T('search',LIB().length)}" value="${esc(S.lq)}" autocomplete="off" aria-label="${T('searchEx')}">
   <div class="fchips">${['',...MG].map(m=>`<button data-a="lf" data-f="${esc(m)}" aria-pressed="${S.lf===m}">${m?esc(MN(m)):T('all')}</button>`).join('')}</div>
   ${SM?`<button class="btn wide pri" data-a="aifind">${T('aiFind')}</button>`:''}<button class="btn wide" data-a="newex">${T('ownEx')}</button><div id="ll">${libList(S.lq,S.lf,'lex',[],[])}</div>`;
- return`<button class="btn wide" data-a="tplprog">${T('saveMyProg')}</button>
+ return`<button class="btn wide" data-a="tplprog">${T('saveMyProg')}</button><div class="row"><button class="btn pri" data-a="pshare">${T('shareProg')}</button><button class="btn" data-a="pimp">${T('impProg')}</button></div>
  <h2 class="h">${T('myTpl')}</h2>${S.tpl.length?S.tpl.map(tc).join(''):`<p class="mut">${T('myTplE')}</p>`}
  <h2 class="h">${T('readyProg')}</h2>${TPLB.filter(t=>t.kind==='program').map(tc).join('')}
  <h2 class="h">${T('readyDays')}</h2>${TPLB.filter(t=>t.kind==='day').map(tc).join('')}`};
@@ -1114,11 +1114,11 @@ const vHistory=()=>{const all=hist(),now=new Date(),w0=mon(now),t0=today();
  const days=new Set(all.map(s=>s.date)),start=new Date(w0);start.setDate(start.getDate()-17*7);let cells='';
  for(let i=0;i<18*7;i++){const d=new Date(start);d.setDate(d.getDate()+i);const s=ds(d);cells+=`<i class="${days.has(s)?'on':''}${s===t0?' td':''}${s>t0?' fu':''}" title="${dm(s)}"></i>`}
  const list=sorted().slice(0,HN).map(s=>{let n=0,tt=0;for(const [x,a] of Object.entries(s.ex)){n+=a.length;if(tyOf(s,x)==='wr')a.forEach(y=>tt+=y[0]*y[1])}
-  return`<details class="hi"><summary><span class="lt"><b>${WD[LI][pd(s.date).getDay()]}, ${dm(s.date)} · ${esc(s.day)}</b><small>${n} ${P(n,'set')}${tt?' · '+ton(tt)+' кг':''}${s.dur?' · '+s.dur+' '+T('uM'):''}${s.demo?' · '+T('ex1'):''}</small></span></summary><ul>${Object.entries(s.ex).map(([x,a])=>`<li><b>${esc(nm(x))}</b>: ${a.map(y=>esc(fmtSet(tyOf(s,x),y))).join(', ')}</li>`).join('')}</ul>${s.note?`<p class="mut">${esc(s.note)}</p>`:''}${s.demo?'':`<button class="btn danger" data-a="hdel" data-id="${esc(s.id)}">${T('delRec')}</button>`}</details>`}).join('');
+  return`<details class="hi"><summary><span class="lt"><b>${WD[LI][pd(s.date).getDay()]}, ${dm(s.date)} · ${esc(s.day)}</b><small>${n} ${P(n,'set')}${tt?' · '+ton(tt)+' кг':''}${s.dur?' · '+s.dur+' '+T('uM'):''}${s.demo?' · '+T('ex1'):''}</small></span></summary><ul>${Object.entries(s.ex).map(([x,a])=>`<li><b>${esc(nm(x))}</b>: ${a.map(y=>esc(fmtSet(tyOf(s,x),y))).join(', ')}</li>`).join('')}</ul>${s.note?`<p class="mut">${esc(s.note)}</p>`:''}<div class="row"><button class="btn" data-a="wshare" data-id="${esc(s.id)}">${T('woShare')}</button>${s.demo?'':`<button class="btn danger" data-a="hdel" data-id="${esc(s.id)}">${T('delRec')}</button>`}</div></details>`}).join('');
  return`${H.length?'':`<p class="note">${T('histNote')}</p>`}
  <div class="tiles"><div>${T('thisW')}<b>${wk}<span class="of"> / ${S.set.goal||3}</span></b></div><div>${T('thisM')}<b>${mo}</b></div><div>${T('total')}<b>${all.length}</b></div><div>${T('streak')}<b>${k}</b></div></div>
  <h2 class="h">${T('cal')}</h2><div class="heat" role="img" aria-label="${T('calA')}">${cells}</div><div class="hlab"><span>${dm(ds(start))}</span><span>${T('todayL')}</span></div>
- <h2 class="h">${T('wosH')}</h2>${list||`<p class="mut">${T('noRecs')}</p>`}${all.length>HN?`<button class="btn wide" data-a="hmore">${T('more')}</button>`:''}`};
+ <h2 class="h">${T('wosH')}</h2>${list||`<p class="mut">${T('noRecs')}</p>`}${all.length>HN?`<button class="btn wide" data-a="hmore">${T('more')}</button>`:''}<button class="btn wide" data-a="csv" style="margin-top:12px">${T('csv')}</button>`};
 
 /* ---------- render ---------- */
 const hdr=()=>{document.documentElement.lang=LI?'ru':'uk';$('vt').textContent=T(V);let sub='',ch='';
@@ -1136,7 +1136,7 @@ const hdr=()=>{document.documentElement.lang=LI?'ru':'uk';$('vt').textContent=T(
  $('rlab').textContent=T('rest');$('rbs').textContent=T('next');$('rbm').setAttribute('aria-label',T('minus15'));$('rbp').setAttribute('aria-label',T('plus15'));$('undo').textContent=T('undo');$('sx').setAttribute('aria-label',T('close'))};
 const render=()=>{unch();post=[];hdr();$('view').innerHTML={workout:vWorkout,program:vProgram,library:vLibrary,progress:vProgress,food:vFood,history:vHistory}[V]();post.forEach(f=>f());if(V==='workout')markCur()};
 const safeRender=()=>{const a=document.activeElement;if(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)&&$('view').contains(a))a.addEventListener('blur',()=>setTimeout(render,0),{once:true});else render()};
-const route=()=>{const h=location.hash.slice(1);V=VIEWS.includes(h)?h:'workout';render();scrollTo(0,0)};
+const route=()=>{const h=location.hash.slice(1);if(h.startsWith('p=')){try{history.replaceState(null,'',location.pathname+location.search+'#library')}catch(e){}V='library';S.libTab='tpl';render();setTimeout(()=>openImport(h.slice(2)),0);return}V=VIEWS.includes(h)?h:'workout';render();scrollTo(0,0)};
 const go=v=>{if(V===v){render();scrollTo(0,0)}else location.hash=v};
 window.addEventListener('hashchange',route);
 const updStats=()=>{const d=D();if(!d||V!=='workout')return;const s=wsum(d);const a=$('sd'),b=$('tn'),g=$('rg');if(a)a.textContent=s.done+'/'+s.total;if(b)b.textContent=ton(s.t);if(g)g.setAttribute('stroke-dashoffset',RC*(1-(s.total?s.done/s.total:0)))};
@@ -1181,7 +1181,7 @@ const tplFind=id=>S.tpl.find(t=>t.id===id)||TPLB.find(t=>t.id===id);
 const tplSheet=t=>{const pd0=PD(),id=esc(t.id);
  openSheet(tN(t),`${tI(t)?`<p class="mut">${esc(tI(t))}</p>`:''}${t.days.map(d=>`<div class="tday"><h3>${esc(dN(d))}</h3><ol>${d.ex.map(x=>`<li>${esc(nm(x.n))} — ${x.s||1}×${esc(rngTxt(x))} ${unit(meta(x).t)}</li>`).join('')}</ol></div>`).join('')}
  <div style="margin-top:16px">${t.kind==='program'?`<button class="btn pri wide" data-a="tapply" data-m="replace" data-id="${id}">${T('replProg')}</button><button class="btn wide" data-a="tapply" data-m="append" data-id="${id}">${T('appendDays')}</button>`:`<button class="btn pri wide" data-a="tapply" data-m="append" data-id="${id}">${T('asNewDay')}</button>${pd0?`<button class="btn wide" data-a="tapply" data-m="day" data-id="${id}">${esc(T('replDay',pd0.name))}</button>`:''}`}
- ${t.builtin?'':`<button class="btn wide danger" data-a="tdel" data-id="${id}">${T('delTpl')}</button>`}</div>`)};
+ <button class="btn wide" data-a="tshare" data-id="${id}">${T('shareTpl')}</button>${t.builtin?'':`<button class="btn wide danger" data-a="tdel" data-id="${id}">${T('delTpl')}</button>`}</div>`)};
 const tplSave=(kind,days,def)=>{TS={kind,days:tplDays(days)};openSheet(kind==='program'?T('saveProgT'):T('saveDayT'),`<p class="mut">${T('tplP',kind==='program')}</p><label for="tname">${T('tplName')}</label><input id="tname" value="${esc(def)}" autocomplete="off"><button class="btn pri wide" data-a="tsave">${T('saveT')}</button>`)};
 const buildSession=d=>{const dr=S.draft[d.id]||{},sk=dr._skip||{},ex={},ty={};
  for(const e of todayEx(d)){if(sk[e.id])continue;const t=meta(e).t,a=(dr[e.id]||[]).filter(r=>r&&r.d).map(r=>[num(r.w),num(r.r)]);if(a.length){ex[e.n]=(ex[e.n]||[]).concat(a);if(t!=='wr')ty[e.n]=t}}
@@ -1470,6 +1470,98 @@ document.addEventListener('change',ev=>{const t=ev.target;
  else if((t.dataset.k==='t'||t.dataset.k==='m')&&V==='program')render()});
 document.addEventListener('focusin',ev=>{const t=ev.target;if(t.dataset.f==='w'&&t.dataset.e)showPl(t.dataset.e,t.value||t.placeholder)});
 document.addEventListener('toggle',ev=>{const t=ev.target;if(t.classList&&t.classList.contains('ed')){t.open?OPEN.add(t.dataset.x):OPEN.delete(t.dataset.x)}},true);
+
+/* ---------- share programs with friends: link, file or code ---------- */
+Object.assign(TX,{
+ shareProg:['📤 Поділитися програмою','📤 Поделиться программой'],shareDay:['📤 Поділитися днем','📤 Поделиться днём'],shareTpl:['📤 Поділитися шаблоном','📤 Поделиться шаблоном'],
+ impProg:['📥 Імпорт програми','📥 Импорт программы'],shareH:['Поділитися','Поделиться'],
+ shareP:[(n,d,e)=>`«${n}»: ${d} ${d===1?'день':d<5?'дні':'днів'}, ${e} вправ. Надішліть другові посилання або файл — він відкриє програму у своєму застосунку, а його прогрес лишиться його.`,(n,d,e)=>`«${n}»: ${d} ${d===1?'день':d<5?'дня':'дней'}, ${e} упражнений. Отправьте другу ссылку или файл — он откроет программу в своём приложении, а его прогресс останется его.`],
+ shSend:['📤 Надіслати…','📤 Отправить…'],shLink:['🔗 Копіювати посилання','🔗 Копировать ссылку'],shFile:['💾 Зберегти файлом','💾 Сохранить файлом'],shText:['📋 Копіювати текстом','📋 Копировать текстом'],
+ shLinkL:['Посилання на програму','Ссылка на программу'],linkCopied:['Посилання скопійовано','Ссылка скопирована'],textCopied:['Текст скопійовано','Текст скопирован'],fileSaved:['Файл збережено','Файл сохранён'],
+ impH:['Імпорт програми','Импорт программы'],impP:['Вставте посилання або код, який надіслав друг, або виберіть файл програми (.json).','Вставьте ссылку или код, который прислал друг, или выберите файл программы (.json).'],
+ impPh:['https://…#p=… або код','https://…#p=… или код'],impGo:['Відкрити','Открыть'],impFile:['📂 Вибрати файл','📂 Выбрать файл'],
+ impBad:['Не вдалося прочитати програму. Перевірте посилання або файл.','Не удалось прочитать программу. Проверьте ссылку или файл.'],
+ impFrom:['Програма від друга','Программа от друга'],impNew:[n=>`Нових вправ для вашої бібліотеки: ${n}`,n=>`Новых упражнений для вашей библиотеки: ${n}`],
+ impRepl:['Замінити мою програму','Заменить мою программу'],impAppend:['Додати ці дні до моєї програми','Добавить эти дни в мою программу'],impTpl:['Зберегти в «Мої шаблони»','Сохранить в «Мои шаблоны»'],
+ impHint:['Ваша історія тренувань і рекорди не зміняться.','Ваша история тренировок и рекорды не изменятся.'],impSaved:['Збережено в шаблони','Сохранено в шаблоны'],
+ bkFile:['💾 Зберегти копію файлом','💾 Сохранить копию файлом'],bkOpen:['📂 Відновити з файлу','📂 Восстановить из файла'],
+ csv:['📊 Експорт історії в Excel (CSV)','📊 Экспорт истории в Excel (CSV)'],csvE:['Ще немає ваших тренувань','Пока нет ваших тренировок'],
+ woShare:['📤 Поділитися','📤 Поделиться'],woTxt:[(d,n)=>`Тренування ${d} · ${n}`,(d,n)=>`Тренировка ${d} · ${n}`]});
+const SHARE_BASE='https://gonoleksiy.github.io/gym-diary/';
+const b64u=u8=>{let s='';for(let i=0;i<u8.length;i+=0x8000)s+=String.fromCharCode.apply(null,u8.subarray(i,i+0x8000));return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
+const ub64=s=>{s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u};
+const zpipe=async(u8,Kind,fmt)=>new Uint8Array(await new Response(new Blob([u8]).stream().pipeThrough(new Kind(fmt))).arrayBuffer());
+const encProg=async o=>{const raw=new TextEncoder().encode(JSON.stringify(o));
+ try{if(window.CompressionStream)return'z'+b64u(await zpipe(raw,CompressionStream,'deflate-raw'))}catch(e){}return'j'+b64u(raw)};
+const decProg=async c=>{c=c.trim();const k=c[0],u=ub64(c.slice(1));
+ const raw=k==='z'?await zpipe(u,DecompressionStream,'deflate-raw'):k==='j'?u:null;if(!raw)throw 0;return JSON.parse(new TextDecoder().decode(raw))};
+const progPack=(name,days)=>{const used=new Set(days.flatMap(d=>d.ex.map(x=>key(x.n))));
+ return{a:'gymdiary',v:1,name,days:days.map(d=>({n:dN(d),e:d.ex.map(x=>{const m=meta(x);return[x.n,x.s||1,x.lo||0,x.hi||0,x.rest||0,x.note||'',m.t,m.m,m.bar?1:0]})})),
+  l:S.lib.filter(l=>used.has(key(l.n))).map(l=>({n:l.n,m:l.m,p:l.p||[],s:l.s||[],eq:l.eq||'o',t:l.t||'wr',bar:l.bar?1:0}))}};
+/* any JSON a friend might send: our pack, a template, a full backup */
+const progUnpack=o=>{if(!o||typeof o!=='object')return null;
+ if(o.a==='gymdiary'&&Array.isArray(o.days))return{name:String(o.name||T('impFrom')),days:o.days.map(d=>({name:String(d.n||T('noName')),ex:(d.e||[]).filter(x=>Array.isArray(x)&&x[0]).map(([n,s,lo,hi,rest,note,t,m,bar])=>({n:String(n),s:+s||1,lo:+lo||0,hi:+hi||0,rest:+rest||0,note:note||'',t:TY[t]?t:'wr',m:m||undefined,bar:!!bar}))})),lib:Array.isArray(o.l)?o.l:[]};
+ const days=Array.isArray(o.days)?o.days:o.tpl&&o.tpl.days;if(!Array.isArray(days))return null;
+ return{name:String(tN(o)||o.name||T('impFrom')),days:days.map(d=>({name:String(dN(d)||T('noName')),ex:(d.ex||[]).filter(x=>x&&x.n).map(x=>({n:String(x.n),s:x.s,lo:x.lo,hi:x.hi,rest:x.rest,note:x.note||'',t:x.t,m:x.m,bar:x.bar}))})),lib:Array.isArray(o.lib)?o.lib.filter(l=>l&&l.own):[]}};
+const progLink=c=>SHARE_BASE+'#p='+c;
+const fileSave=(name,txt,type)=>{try{const a=document.createElement('a'),u=URL.createObjectURL(new Blob([txt],{type:type||'application/json'}));a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast(T('fileSaved'))}catch(e){toast(T('aiFail'))}};
+const fname=s=>String(s).replace(/[\\/:*?"<>|]+/g,' ').trim().slice(0,60)||'program';
+const copyTxt=(txt,ok)=>{const fb=()=>{const ta=document.createElement('textarea');ta.value=txt;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();let r=false;try{r=document.execCommand('copy')}catch(e){}ta.remove();if(r)toast(T(ok));else openSheet(T('shText').replace('📋 ',''),`<p class="mut">${T('copyP')}</p><textarea readonly rows="10" onclick="this.select()" aria-label="${T('copyText')}">${esc(txt)}</textarea>`)};
+ try{navigator.clipboard.writeText(txt).then(()=>toast(T(ok)),fb)}catch(e){fb()}};
+const progText=(name,days)=>name+'\n'+days.map(d=>`\n${dN(d)}\n`+d.ex.map((x,i)=>`${i+1}. ${nm(x.n)} — ${x.s||1}×${rngTxt(x)} ${unit(meta(x).t)}${x.note?' ('+x.note+')':''}`).join('\n')).join('\n');
+let SH=null;
+const shareSheet=async(name,days)=>{const pack=progPack(name,days),code=await encProg(pack),link=progLink(code),ne=days.reduce((a,d)=>a+d.ex.length,0);
+ SH={name,days,pack,link};
+ openSheet(T('shareH'),`<p class="mut">${T('shareP',name,days.length,ne)}</p>
+ ${navigator.share?`<button class="btn pri wide lg" data-a="shsend">${T('shSend')}</button>`:''}
+ <button class="btn ${navigator.share?'':'pri '}wide" data-a="shlink">${T('shLink')}</button>
+ <button class="btn wide" data-a="shfile">${T('shFile')}</button>
+ <button class="btn wide" data-a="shtext">${T('shText')}</button>
+ <label for="shl">${T('shLinkL')}</label><textarea id="shl" readonly rows="3" onclick="this.select()">${esc(link)}</textarea>
+ <div class="tday"><h3>${esc(name)}</h3>${days.map(d=>`<p><b>${esc(dN(d))}</b><br><span class="mut sm">${d.ex.map(x=>esc(nm(x.n))).join(' · ')}</span></p>`).join('')}</div>`)};
+let IMP=null;
+const impSheet=(p,src)=>{if(!p||!p.days.length){toast(T('impBad'));return}
+ const known=new Set(LIB().map(l=>key(l.n))),nl=(p.lib||[]).filter(l=>l&&l.n&&!known.has(key(l.n)));IMP={...p,nl};
+ openSheet(T('impFrom'),`<h3 style="margin:0 0 6px">${esc(p.name)}</h3><p class="mut">${T('impHint')}</p>${nl.length?`<p class="note">${T('impNew',nl.length)}</p>`:''}
+ ${p.days.map(d=>`<div class="tday"><h3>${esc(d.name)}</h3><ol>${d.ex.map(x=>`<li>${esc(nm(x.n))} — ${x.s||1}×${esc(rngTxt(x))} ${unit(meta(x).t)}</li>`).join('')}</ol></div>`).join('')}
+ <div style="margin-top:16px"><button class="btn pri wide" data-a="impdo" data-m="replace">${T('impRepl')}</button><button class="btn wide" data-a="impdo" data-m="append">${T('impAppend')}</button><button class="btn wide" data-a="impdo" data-m="tpl">${T('impTpl')}</button></div>`)};
+const parseAny=async txt=>{txt=String(txt||'').trim();if(!txt)return null;
+ const i=txt.indexOf('#p=');if(i>=0)txt=txt.slice(i+3).split(/[\s&]/)[0];
+ if(txt[0]==='{')return progUnpack(JSON.parse(txt));
+ return progUnpack(await decProg(decodeURIComponent(txt)))};
+const openImport=async txt=>{try{const p=await parseAny(txt);if(!p)throw 0;impSheet(p)}catch(e){toast(T('impBad'))}};
+const histCSV=()=>{const q=v=>{v=String(v??'');return/[",;\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+ const rows=[[LI?'Дата':'Дата',LI?'День':'День',LI?'Упражнение':'Вправа',LI?'Подход':'Підхід',LI?'Вес, кг':'Вага, кг',LI?'Повторы / сек / мин':'Повтори / сек / хв',LI?'Тип':'Тип',LI?'Длительность, мин':'Тривалість, хв',LI?'Заметка':'Нотатка']];
+ for(const s of [...H].sort((a,b)=>a.date.localeCompare(b.date))){let f=1;for(const [x,a] of Object.entries(s.ex))a.forEach((y,j)=>{rows.push([s.date,s.day,nm(x),j+1,String(y[0]).replace('.',','),String(y[1]).replace('.',','),TYN(tyOf(s,x)),s.dur||'',f?s.note||'':'']);f=0})}
+ return'﻿'+rows.map(r=>r.map(q).join(';')).join('\r\n')};
+const woText=s=>T('woTxt',dm(s.date),s.day)+'\n'+Object.entries(s.ex).map(([x,a])=>`• ${nm(x)}: ${a.map(y=>fmtSet(tyOf(s,x),y)).join(', ')}`).join('\n')+(s.note?'\n'+s.note:'')+(s.dur?`\n⏱ ${s.dur} ${T('uM')}`:'');
+const shareTxt=(txt,title)=>{if(navigator.share)navigator.share({title,text:txt}).catch(e=>{if(e&&e.name!=='AbortError')copyTxt(txt,'textCopied')});else copyTxt(txt,'textCopied')};
+Object.assign(ACT,{
+ pshare:()=>shareSheet(T('myProgN'),S.days),
+ dshare:()=>{const d=PD();if(d)shareSheet(d.name,[d])},
+ tshare:t=>{const x=tplFind(t.dataset.id);if(x)shareSheet(tN(x),x.days)},
+ shsend:()=>{if(!SH)return;navigator.share({title:SH.name,text:SH.name,url:SH.link}).catch(e=>{if(e&&e.name!=='AbortError')copyTxt(SH.link,'linkCopied')})},
+ shlink:()=>SH&&copyTxt(SH.link,'linkCopied'),
+ shfile:()=>SH&&fileSave(fname(SH.name)+'.gymprog.json',JSON.stringify(SH.pack,null,1)),
+ shtext:()=>SH&&copyTxt(progText(SH.name,SH.days)+'\n\n'+SH.link,'textCopied'),
+ pimp:()=>openSheet(T('impH'),`<p class="mut">${T('impP')}</p><textarea id="pimpt" rows="4" placeholder="${T('impPh')}" aria-label="${T('impH')}"></textarea><button class="btn pri wide" data-a="pimpgo">${T('impGo')}</button><button class="btn wide" data-a="pfilepick">${T('impFile')}</button>`),
+ pimpgo:()=>openImport($('pimpt').value),
+ pfilepick:()=>{FPURP='prog';$('ffile').click()},
+ impdo:t=>{if(!IMP)return;const m=t.dataset.m,p=IMP;
+  if(p.nl.length){p.nl.forEach(l=>S.lib.push({n:String(l.n),m:l.m||'Інше',p:okCodes(l.p),s:okCodes(l.s),eq:EQ[l.eq]?l.eq:'o',t:TY[l.t]?l.t:'wr',bar:!!l.bar,own:1}));reLib();put('library')}
+  if(m==='tpl'){S.tpl.unshift({id:uid(),name:p.name,kind:p.days.length>1?'program':'day',days:p.days.map(d=>({name:d.name,ex:d.ex})),date:today()});put('templates');IMP=null;closeSheet();S.libTab='tpl';go('library');toast(T('impSaved'));return}
+  const old={days:S.days,cur:S.cur,pday:S.pday,starter:S.starter},nd=p.days.map(d=>({id:uid(),name:d.name,ex:d.ex.map(mkEx)}));
+  if(m==='replace'){S.days=nd;S.cur=nd[0].id;S.pday=S.cur}else{S.days=[...S.days,...nd];S.pday=nd[0].id;if(!S.cur)S.cur=nd[0].id}
+  IMP=null;saveProg();closeSheet();go('program');toast(m==='replace'?T('progRepl'):T('addedProg'),()=>{Object.assign(S,old);saveProg();render()})},
+ bkfile:()=>fileSave('gym-diary-backup-'+today()+'.json',JSON.stringify({v:1,days:S.days,lib:S.lib,tpl:S.tpl,set:S.set,body:S.body,meas:S.meas,H})),
+ bkopen:()=>{FPURP='backup';$('ffile').click()},
+ csv:()=>{if(!H.length){toast(T('csvE'));return}fileSave('gym-diary-'+today()+'.csv',histCSV(),'text/csv;charset=utf-8')},
+ wshare:t=>{const s=hist().find(x=>x.id===t.dataset.id);if(s)shareTxt(woText(s),T('woTxt',dm(s.date),s.day))}});
+let FPURP='prog';
+document.addEventListener('change',async ev=>{const t=ev.target;if(t.id!=='ffile'||!t.files||!t.files[0])return;const f=t.files[0];t.value='';
+ let txt='';try{txt=await f.text()}catch(e){toast(T('impBad'));return}
+ if(FPURP==='backup'){openSheet(T('restD'),`<p class="mut">${T('restP')}</p><textarea id="imp" rows="4" aria-label="${T('copyText')}">${esc(txt)}</textarea><button class="btn pri wide" data-a="bimp">${T('restB')}</button>`);return}
+ openImport(txt)});
 
 route();
 
