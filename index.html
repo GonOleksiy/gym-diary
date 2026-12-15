@@ -1747,6 +1747,8 @@ document.addEventListener('change',ev=>{const t=ev.target;if(t.dataset&&t.datase
 /* shortcut ?w=250 from the icon: add water */
 try{const q=new URLSearchParams(location.search),wv=parseInt(q.get('w'));if(wv>0&&wv<=2000){const W=WAT(),d=today();W[d]=(W[d]||0)+wv;put('nutrition');q.delete('w');history.replaceState(null,'',location.pathname+(q.toString()?'?'+q:'')+location.hash);setTimeout(()=>toast(T('watAdded',wv)),600)}}catch(e){}
 
+/* photos missing locally (Claude copy is limited to 512 files) load from the public site */
+document.addEventListener('error',ev=>{const t=ev.target;if(t&&t.tagName==='IMG'&&!t.dataset.fb){const m=(t.getAttribute('src')||'').match(/^img\/([^?#]+)$/);if(m){t.dataset.fb=1;t.src='https://gonoleksiy.github.io/gym-diary/img/'+m[1]}}},true);
 /* ---------- install as app, offline, 1RM calculator, backup reminder ---------- */
 Object.assign(TX,{ormH:['🧮 Калькулятор 1ПМ і відсотків','🧮 Калькулятор 1ПМ и процентов'],
  ormP:['Впишіть вагу й повтори з важкого підходу (до відмови або майже) — отримаєте оцінку максимуму на 1 раз і робочі ваги у відсотках.','Впишите вес и повторы из тяжёлого подхода (до отказа или почти) — получите оценку максимума на 1 раз и рабочие веса в процентах.'],
