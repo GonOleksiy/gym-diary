@@ -320,6 +320,7 @@ p.cue.sm{margin:4px 0}
 .chkrow{display:flex;align-items:center;gap:10px;padding:10px 0;font-size:16px;border-bottom:1px solid var(--line)}.chkrow input{width:22px;height:22px;margin:0}
 .ciscale{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:4px 0 2px}.ciscale button{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 17px Oswald,sans-serif;cursor:pointer}.ciscale button.on{background:var(--red);border-color:var(--red);color:#fff}
 .chgrid{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;margin:10px 0}.chgrid i{font-style:normal;text-align:center;font-size:12px;padding:6px 0;border-radius:6px;background:var(--card);border:1px solid var(--line);color:var(--mut)}.chgrid i.on{background:var(--grn,#2e9e5b);border-color:transparent;color:#fff}
+.kfield{-webkit-text-security:disc;font-family:monospace}.kfield:focus{-webkit-text-security:none}
 </style>
 </head>
 <body>
@@ -1552,7 +1553,8 @@ Object.assign(TX,{
  akP:['Щоб фото їжі, план харчування, аналіз фігури й пошук вправ працювали на сайті, а не лише в Claude, вставте свій API-ключ Anthropic. Ключ зберігається тільки в цьому браузері й не потрапляє в резервні копії, синхронізацію чи посилання на програми. Запити оплачуються з вашого рахунку Anthropic (фото їжі — приблизно кілька центів).','Чтобы фото еды, план питания, анализ фигуры и поиск упражнений работали на сайте, а не только в Claude, вставьте свой API-ключ Anthropic. Ключ хранится только в этом браузере и не попадает в резервные копии, синхронизацию или ссылки на программы. Запросы оплачиваются с вашего счёта Anthropic (фото еды — примерно несколько центов).'],
  akGet:['Де взяти ключ: console.anthropic.com → API Keys → Create Key. Ключ починається з sk-ant-.','Где взять ключ: console.anthropic.com → API Keys → Create Key. Ключ начинается с sk-ant-.'],
  akKey:['API-ключ','API-ключ'],akModel:['Модель','Модель'],akSave:['Зберегти й перевірити','Сохранить и проверить'],akDel:['Видалити ключ','Удалить ключ'],
- akOn:[m=>`✓ Ключ підключено · ${m}`,m=>`✓ Ключ подключён · ${m}`],akOff:['Ключ не підключено','Ключ не подключён'],akInClaude:['Зараз застосунок відкрито в Claude — ШІ вже працює без ключа.','Сейчас приложение открыто в Claude — ИИ уже работает без ключа.'],
+ akOn:[m=>`✓ Ключ підключено · ${m}`,m=>`✓ Ключ подключён · ${m}`],akOff:['Ключ не підключено','Ключ не подключён'],kPaste:['Вставити','Вставить'],kPasted:['Ключ вставлено — натисніть «Зберегти й перевірити»','Ключ вставлен — нажмите «Сохранить и проверить»'],kPasteHelp:['Утримуйте палець у полі й оберіть «Вставити»','Удерживайте палец в поле и выберите «Вставить»'],
+ akInClaude:['Зараз застосунок відкрито в Claude — ШІ вже працює без ключа.','Сейчас приложение открыто в Claude — ИИ уже работает без ключа.'],
  akBad:['Ключ не підійшов. Перевірте, що скопіювали його повністю.','Ключ не подошёл. Проверьте, что скопировали его полностью.'],akOk:['Ключ працює','Ключ работает'],akDone:['Ключ видалено','Ключ удалён'],akNeed:['Вставте ключ','Вставьте ключ'],
  akCredit:['На рахунку Anthropic закінчилися кошти','На счёте Anthropic закончились средства'],aiRefuse:['ШІ відмовився відповідати на цей запит','ИИ отказался отвечать на этот запрос'],
  akBtn:['🔑 Підключити свій ключ ШІ','🔑 Подключить свой ключ ИИ']});
@@ -1681,14 +1683,16 @@ const aiE=(code,msg)=>({code,msg});
 const httpE=async r=>{let m='';try{const j=await r.json();m=(j.error&&(j.error.message||j.error))||j.message||''}catch(e){}m=String(m).slice(0,140);
  if(r.status===401||r.status===403||(r.status===400&&/api key|api_key/i.test(m)))return aiE('bad_key',m);if(r.status===402)return aiE('credit',m);if(r.status===429)return aiE('rate_limited',m);return aiE('http','HTTP '+r.status+(m?': '+m:''))};
 const tfetch=async(u,init,ms)=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),ms||120000);try{return await fetch(u,{...init,signal:c.signal})}catch(e){throw aiE('net',e.name==='AbortError'?'timeout':'network')}finally{clearTimeout(t)}};
-let GEM=null;
+let GEM=null;const GDEAD=new Set((()=>{try{return JSON.parse(localStorage.getItem('gymdiary.gdead')||'[]')}catch(e){return[]}})());
 const gemModels=async k=>{if(GEM)return GEM;const r=await tfetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=200',{headers:{'x-goog-api-key':k}},30000);if(!r.ok)throw await httpE(r);
- const ok=((await r.json()).models||[]).filter(m=>(m.supportedGenerationMethods||[]).includes('generateContent')).map(m=>m.name).filter(n=>/gemini-\d/.test(n)&&/flash/.test(n)&&!/(tts|live|image|audio|embedding|preview|exp)/.test(n));
- const v=n=>parseFloat((n.match(/gemini-(\d+(?:\.\d+)?)/)||[])[1]||0);ok.sort((a,b)=>v(b)-v(a));GEM=[...ok.filter(n=>!/lite/.test(n)).slice(0,2),...ok.filter(n=>/lite/.test(n)).slice(0,1)];if(!GEM.length)GEM=['models/gemini-flash-latest'];return GEM};
+ const all=((await r.json()).models||[]).filter(m=>(m.supportedGenerationMethods||[]).includes('generateContent')).map(m=>m.name).filter(n=>/gemini/.test(n)&&/flash/.test(n)&&!/(tts|live|image|audio|embedding|exp|thinking)/.test(n)&&!GDEAD.has(n));
+ const v=n=>parseFloat((n.match(/gemini-(\d+(?:\.\d+)?)/)||[])[1]||0),pre=n=>/preview/.test(n),lite=n=>/lite/.test(n),num=all.filter(n=>/gemini-\d/.test(n)).sort((a,b)=>v(b)-v(a));
+ GEM=[...new Set([...num.filter(n=>!pre(n)&&!lite(n)).slice(0,2),...num.filter(n=>!pre(n)&&lite(n)).slice(0,1),...all.filter(n=>/flash-latest/.test(n)),...all.filter(n=>/flash-lite-latest/.test(n)),...num.filter(n=>pre(n)&&!lite(n)).slice(0,1),...num.filter(n=>pre(n)&&lite(n)).slice(0,1)])].slice(0,6);
+ if(!GEM.length)GEM=['models/gemini-flash-latest','models/gemini-flash-lite-latest'];return GEM};
 const runGemini=async(k,prompt,imgs)=>{const parts=[];for(const b of imgs)parts.push({inline_data:{mime_type:/^image\//.test(b.type)?b.type:'image/jpeg',data:await blob64(b)}});parts.push({text:prompt});let last=null;
  for(const m of await gemModels(k)){try{const r=await tfetch(`https://generativelanguage.googleapis.com/v1beta/${m}:generateContent`,{method:'POST',headers:{'x-goog-api-key':k,'content-type':'application/json'},body:JSON.stringify({contents:[{role:'user',parts}],generationConfig:{maxOutputTokens:16000}})});
   if(!r.ok)throw await httpE(r);const c=((await r.json()).candidates||[])[0];if(!c)throw aiE('refusal');const t=((c.content&&c.content.parts)||[]).map(p=>p.text||'').join('');if(!t.trim())throw aiE('http','empty');return t}
-  catch(e){if(e.code==='bad_key')throw e;last=e;GEM=[...GEM.filter(x=>x!==m),m]}}throw last||aiE('http')};
+  catch(e){if(e.code==='bad_key')throw e;last=e;if(/HTTP 404|no longer available|not found/i.test(e.msg||'')){GDEAD.add(m);try{localStorage.setItem('gymdiary.gdead',JSON.stringify([...GDEAD]))}catch(x){}GEM=GEM.filter(x=>x!==m)}else GEM=[...GEM.filter(x=>x!==m),m]}}throw last||aiE('http')};
 const MCACHE=new Map(),BADM=/(whisper|tts|guard|embed|image|audio|omni|ocr|moderation|transcri|speech|realtime|codestral|devstral)/i;
 const pickM=async(a,k,vision)=>{if(a.fixed)return a.fixed;const ck=a.id+(vision?':v':'');if(MCACHE.has(ck))return MCACHE.get(ck);
  const r=await tfetch(a.base+'/models',{headers:{Authorization:'Bearer '+k}},30000);if(!r.ok)throw await httpE(r);let L=((await r.json()).data||[]);
@@ -1699,6 +1703,7 @@ const runOAI=async(a,k,prompt,imgs)=>{const vision=imgs.length>0;let content=pro
  let last=null;for(const m of await pickM(a,k,vision)){try{const r=await tfetch(a.base+'/chat/completions',{method:'POST',headers:{'content-type':'application/json',Authorization:'Bearer '+k},body:JSON.stringify({model:m,messages:[{role:'user',content}],max_tokens:8000})});
   if(!r.ok)throw await httpE(r);const j=await r.json(),c=j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content,t=Array.isArray(c)?c.map(x=>x.text||'').join(''):c||'';if(!t.trim())throw aiE('http','empty');return t}
   catch(e){if(e.code==='bad_key'||e.code==='rate_limited'||e.code==='credit')throw e;last=e}}throw last||aiE('http')};
+const cleanKey=x=>String(x||'').replace(/\s+/g,'').replace(/^["'«`]+|["'»`]+$/g,'');
 const runAI=async(a,prompt,imgs,k)=>{k=k||aiKey(a.id);if(a.id==='claude'){const c=akGet();return(await apiCall(prompt,{images:imgs},{key:k,model:c&&c.model||'claude-opus-5-5'})).text}return a.id==='gemini'?runGemini(k,prompt,imgs):runOAI(a,k,prompt,imgs)};
 const jsonOk=t=>{const i=t.indexOf('{'),j=t.lastIndexOf('}');if(i<0||j<=i)return false;try{JSON.parse(fixJ(t.slice(i,j+1)));return true}catch(e){return false}};
 const fixJ=s=>s.replace(/,\s*([}\]])/g,'$1').replace(/[“”]/g,'"');
@@ -1709,14 +1714,15 @@ const routerSM=async(prompt,o)=>{const imgs=(o&&o.images)||[];const list=aiOn().
 const aiStatus=()=>{const n=aiOn().length;return n?T('aiOnN',n)+' ('+aiOn().map(a=>a.name.replace(/ \(.*/,'')).join(', ')+')':T('akOff')};
 const aiKeysHtml=()=>{const c=akGet();return`<p class="mut">${T('aiP')}</p><p class="mut sm">${T('aiPriv')} ${T('aiOrder')}</p>${HOSTAI?`<p class="note">${T('akInClaude')}</p>`:''}
  ${FREE_AIS.map(a=>{const own=ownKey(a.id),kz=!own&&kzKey(a.id);return`<div class="mapbox" style="margin:8px 0"><div style="display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap"><b>${a.name}</b><span class="mut sm">${a.free?T('aiFree'):T('aiPaid')}${a.img?' · '+T('aiPhoto'):''}</span></div>
-  <p class="mut sm" style="margin:4px 0">${esc(a.help)}</p><input id="aik-${a.id}" type="password" autocomplete="off" spellcheck="false" placeholder="${own?'•••••••• '+T('aiSaved'):kz?'•••••••• '+T('aiKz'):esc(a.ph)}" aria-label="${esc(a.name)}">
+  <p class="mut sm" style="margin:4px 0">${esc(a.help)}</p><div class="row" style="gap:6px;flex-wrap:nowrap"><input id="aik-${a.id}" class="kfield" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" style="flex:1" placeholder="${own?'•••••••• '+T('aiSaved'):kz?'•••••••• '+T('aiKz'):esc(a.ph)}" aria-label="${esc(a.name)}"><button class="btn" type="button" data-a="kpaste" data-id="aik-${a.id}">📋 ${T('kPaste')}</button></div>
   ${a.id==='claude'?`<label for="akm">${T('akModel')}</label><select id="akm">${AMODELS.map(([v,l])=>`<option value="${v}" ${(c&&c.model||'claude-opus-5-5')===v?'selected':''}>${l}</option>`).join('')}</select>`:''}<div class="sm" id="aio-${a.id}"></div></div>`}).join('')}
  <button class="btn pri wide" data-a="aisaveall">${T('aiSaveAll')}</button>${FREE_AIS.some(a=>ownKey(a.id))?`<button class="btn wide danger" data-a="aidelall">${T('aiDelAll')}</button>`:''}`};
 Object.assign(ACT,{
  aikey:()=>openSheet(T('aiH'),aiKeysHtml()),
- aisaveall:async()=>{const jobs=[];for(const a of FREE_AIS){const el=$('aik-'+a.id),v=el&&el.value.trim(),k=v||aiKey(a.id);if(a.id==='claude'&&$('akm')&&ownKey('claude')&&!v){const c=akGet();localStorage.setItem(AKEY,JSON.stringify({...c,model:$('akm').value}))}if(!v&&!k)continue;const out=$('aio-'+a.id);if(out)out.textContent=T('aiChecking');
+ aisaveall:async()=>{const jobs=[];for(const a of FREE_AIS){const el=$('aik-'+a.id),v=el&&cleanKey(el.value),k=v||aiKey(a.id);if(a.id==='claude'&&$('akm')&&ownKey('claude')&&!v){const c=akGet();localStorage.setItem(AKEY,JSON.stringify({...c,model:$('akm').value}))}if(!v&&!k)continue;const out=$('aio-'+a.id);if(out)out.textContent=T('aiChecking');
   jobs.push(runAI(a,'Reply with {"ok":true}',[],k).then(()=>{if(v){if(a.id==='claude')localStorage.setItem(AKEY,JSON.stringify({key:v,model:$('akm')?$('akm').value:'claude-opus-5-5'}));else localStorage.setItem('gymdiary.key.'+a.id,v)}if(out)out.textContent=T('aiOkK')},e=>{if(out)out.textContent=e&&e.code==='bad_key'?T('aiBadK'):e&&e.code==='rate_limited'?T('aiLimK'):e&&e.code==='credit'?T('akCredit'):T('aiErrK',(e&&e.msg)||T('aiFail'))}))}
   if(!jobs.length){toast(T('akNeed'));return}await Promise.all(jobs);GEM=null;MCACHE.clear();useKey();render()},
+ kpaste:async t=>{const el=$(t.dataset.id);if(!el)return;try{const x=await navigator.clipboard.readText();if(x){el.value=cleanKey(x);el.dispatchEvent(new Event('input'));toast(T('kPasted'));return}}catch(e){}el.focus();toast(T('kPasteHelp'))},
  aidelall:()=>{for(const a of FREE_AIS)try{a.id==='claude'?localStorage.removeItem(AKEY):localStorage.removeItem('gymdiary.key.'+a.id)}catch(e){}useKey();toast(T('akDone'));closeSheet();render()}});
 useKey();
 /* ---------- home widgets, icon shortcuts, achievements ---------- */
