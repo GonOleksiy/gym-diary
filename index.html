@@ -4,6 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#15161a">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Тренування">
 <title>Щоденник тренувань</title>
 <meta name="claude:search" content="Мобільний щоденник тренувань у залі українською та російською. Анатомічна карта з 20 м'язами спереду й ззаду (найширші, ромбоподібні, трапеція, поперек, дельти, косі м'язи тощо): торкаєтесь м'яза, бачите основні й допоміжні вправи з анімацією техніки та типовими помилками. Справжні фото початку й кінця руху для 449 вправ і кнопка з відео техніки на YouTube. Понад 280 вправ і пошук будь-якої вправи через ШІ з детальною технікою. Теплова карта обсягу й відновлення м'язів, розминкові підходи, калькулятор 1ПМ, заміри тіла, ціль на тиждень, темна тема. Харчування: розрахунок калорій і БЖВ, журнал їжі з розпізнаванням страви за фото, план харчування від ШІ, аналіз фігури за фото. Розділ «Наука» з мета-аналізами про обсяг, відмову, відпочинок, білок і креатин. Записуєте вагу й повтори, таймер відпочинку, заміна вправи на варіант, бібліотека з понад 90 вправ, шаблони днів і програм, графіки прогресу, рекорди, обсяг по м'язах, вага тіла й календар. Схоже на фітнес-трекер з нижнім меню.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1019,7 +1024,7 @@ const vWorkout=()=>{const d=D();
  ${list.length?list.map(e=>card(e,dr,sk)).join(''):`<div class="empty"><p>${T('dayEmpty')}</p><a class="btn pri" href="#program">${T('addExs')}</a></div>`}
  <button class="btn wide" data-a="addtoday">${T('addToday')}</button>
  <label for="note">${T('woNote')}</label><textarea id="note" rows="2" placeholder="${T('woNotePh')}">${esc(dr._note||'')}</textarea>
- <button class="btn wide" data-a="itopen">${T('itH')}</button><button class="btn pri wide lg" data-a="finish">${T('finish')}</button>`};
+ <div class="row"><button class="btn" data-a="itopen">${T('itH')}</button><button class="btn" data-a="orm">${T('ormH')}</button></div><button class="btn pri wide lg" data-a="finish">${T('finish')}</button>`};
 
 const edSub=e=>{const m=meta(e);return`${MN(m.m)} · ${e.s||1}×${rngTxt(e)} ${unit(m.t)} · ${restTxt(e.rest)}`};
 const edRow=(e,i)=>{const m=meta(e),id=esc(e.id);return`<details class="ed" data-x="${id}" ${OPEN.has(e.id)?'open':''}><summary>${thumb(libOf(e))}<span class="lt"><b>${i+1}. ${esc(nm(e.n))}</b><small>${esc(edSub(e))}</small></span></summary><div class="edb">
@@ -1039,7 +1044,7 @@ const settingsH=()=>`<h2 class="h">${T('settings')}</h2><div class="grid2"><div>
  <label>${T('theme')}</label><div class="seg2 three" role="group" aria-label="${T('theme')}">${[['auto','thA'],['light','thL'],['dark','thD']].map(([k,l])=>`<button data-a="theme" data-v="${k}" aria-pressed="${(S.set.theme||'auto')===k}">${T(l)}</button>`).join('')}</div>
  <label for="setgoal">${T('goal')}</label><select id="setgoal">${[1,2,3,4,5,6,7].map(v=>`<option value="${v}" ${(S.set.goal||3)==v?'selected':''}>${v} ${T('perW')}</option>`).join('')}</select>
  <label class="cb"><input type="checkbox" id="setsnd" ${S.set.sound?'checked':''}> ${T('sound')}</label>
- <h2 class="h">${T('akH')}</h2><p class="mut">${HOSTAI?T('akInClaude'):akGet()?T('akOn',akName()):T('akOff')}</p><button class="btn wide" data-a="aikey">${T('akBtn')}</button><h2 class="h">${T('backup')}</h2><p class="mut">${T('backupP')}</p><div class="row"><button class="btn" data-a="bcopy">${T('copyD')}</button><button class="btn" data-a="brest">${T('restD')}</button></div><div class="row" style="margin-top:8px"><button class="btn" data-a="bkfile">${T('bkFile')}</button><button class="btn" data-a="bkopen">${T('bkOpen')}</button></div>`;
+ ${instHtml()}<h2 class="h">${T('akH')}</h2><p class="mut">${HOSTAI?T('akInClaude'):akGet()?T('akOn',akName()):T('akOff')}</p><button class="btn wide" data-a="aikey">${T('akBtn')}</button><h2 class="h">${T('backup')}</h2><p class="mut">${T('backupP')}</p><div class="row"><button class="btn" data-a="bcopy">${T('copyD')}</button><button class="btn" data-a="brest">${T('restD')}</button></div><div class="row" style="margin-top:8px"><button class="btn" data-a="bkfile">${T('bkFile')}</button><button class="btn" data-a="bkopen">${T('bkOpen')}</button></div>`;
 
 const vProgram=()=>{const d=PD();
  if(!d)return`<div class="empty"><h2>${T('progEmpty')}</h2><p class="mut">${T('progEmptyP')}</p><button class="btn pri wide" data-a="addday">${T('newDay')}</button><a class="btn wide" href="#library">${T('readyTpl')}</a><button class="btn wide" data-a="pimp">${T('impProg')}</button></div>`+settingsH();
@@ -1129,7 +1134,7 @@ const vHistory=()=>{const all=hist(),now=new Date(),w0=mon(now),t0=today();
  for(let i=0;i<18*7;i++){const d=new Date(start);d.setDate(d.getDate()+i);const s=ds(d);cells+=`<i class="${days.has(s)?'on':''}${s===t0?' td':''}${s>t0?' fu':''}" title="${dm(s)}"></i>`}
  const list=sorted().slice(0,HN).map(s=>{let n=0,tt=0;for(const [x,a] of Object.entries(s.ex)){n+=a.length;if(tyOf(s,x)==='wr')a.forEach(y=>tt+=y[0]*y[1])}
   return`<details class="hi"><summary><span class="lt"><b>${WD[LI][pd(s.date).getDay()]}, ${dm(s.date)} · ${esc(s.day)}</b><small>${n} ${P(n,'set')}${tt?' · '+ton(tt)+' кг':''}${s.dur?' · '+s.dur+' '+T('uM'):''}${s.demo?' · '+T('ex1'):''}</small></span></summary><ul>${Object.entries(s.ex).map(([x,a])=>`<li><b>${esc(nm(x))}</b>: ${a.map(y=>esc(fmtSet(tyOf(s,x),y))).join(', ')}</li>`).join('')}</ul>${s.note?`<p class="mut">${esc(s.note)}</p>`:''}<div class="row"><button class="btn" data-a="wshare" data-id="${esc(s.id)}">${T('woShare')}</button>${s.demo?'':`<button class="btn danger" data-a="hdel" data-id="${esc(s.id)}">${T('delRec')}</button>`}</div></details>`}).join('');
- return`${H.length?'':`<p class="note">${T('histNote')}</p>`}
+ return`${bkRemind()}${H.length?'':`<p class="note">${T('histNote')}</p>`}
  <div class="tiles"><div>${T('thisW')}<b>${wk}<span class="of"> / ${S.set.goal||3}</span></b></div><div>${T('thisM')}<b>${mo}</b></div><div>${T('total')}<b>${all.length}</b></div><div>${T('streak')}<b>${k}</b></div></div>
  <h2 class="h">${T('cal')}</h2><div class="heat" role="img" aria-label="${T('calA')}">${cells}</div><div class="hlab"><span>${dm(ds(start))}</span><span>${T('todayL')}</span></div>
  <h2 class="h">${T('wosH')}</h2>${list||`<p class="mut">${T('noRecs')}</p>`}${all.length>HN?`<button class="btn wide" data-a="hmore">${T('more')}</button>`:''}<button class="btn wide" data-a="csv" style="margin-top:12px">${T('csv')}</button>`};
@@ -1597,6 +1602,34 @@ Object.assign(ACT,{
   if(IT)clearInterval(IT.t);IT={w,rs:r,n,r:1,ph:'p',end:Date.now()+5000};IT.t=setInterval(itTick,250);wake();itTick()},
  itstop:()=>{if(IT){clearInterval(IT.t);IT=null}closeSheet()}});
 
+/* ---------- install as app, offline, 1RM calculator, backup reminder ---------- */
+Object.assign(TX,{ormH:['🧮 Калькулятор 1ПМ і відсотків','🧮 Калькулятор 1ПМ и процентов'],
+ ormP:['Впишіть вагу й повтори з важкого підходу (до відмови або майже) — отримаєте оцінку максимуму на 1 раз і робочі ваги у відсотках.','Впишите вес и повторы из тяжёлого подхода (до отказа или почти) — получите оценку максимума на 1 раз и рабочие веса в процентах.'],
+ ormW:['Вага, кг','Вес, кг'],ormR:['Повтори','Повторы'],ormRes:[x=>`Оцінка 1ПМ: ${x} кг`,x=>`Оценка 1ПМ: ${x} кг`],ormPct:['% 1ПМ','% 1ПМ'],ormKg:['Вага','Вес'],ormReps:['≈ повторів','≈ повторов'],
+ ormNote:['Формула Еплі, найточніша для 3–10 повторів. Ваги округлено до 2,5 кг. Повтори — орієнтир до відмови; для робочих підходів залиште 1–3 в запасі.','Формула Эпли, точнее всего для 3–10 повторов. Веса округлены до 2,5 кг. Повторы — ориентир до отказа; для рабочих подходов оставьте 1–3 в запасе.'],
+ inst:['Застосунок на телефоні','Приложение на телефоне'],
+ instP:['Встановіть сайт як застосунок: власна іконка на екрані, відкривається на весь екран і працює без інтернету в залі.','Установите сайт как приложение: своя иконка на экране, открывается на весь экран и работает без интернета в зале.'],
+ instBtn:['📲 Встановити на телефон','📲 Установить на телефон'],
+ instIOS:['На iPhone: відкрийте сайт у Safari → кнопка «Поділитися» ⬆ → «На екран „Додому“».','На iPhone: откройте сайт в Safari → кнопка «Поделиться» ⬆ → «На экран „Домой“».'],
+ instAnd:['Якщо кнопки немає: меню браузера ⋮ → «Встановити застосунок» або «Додати на головний екран».','Если кнопки нет: меню браузера ⋮ → «Установить приложение» или «Добавить на главный экран».'],
+ instOk:['✓ Відкрито як застосунок. Працює й без інтернету.','✓ Открыто как приложение. Работает и без интернета.'],
+ bkRem:[d=>`${d?`Остання резервна копія — ${d} дн. тому.`:'Резервної копії ще немає.'} Тренування зберігаються лише в цьому браузері: збережіть копію файлом, щоб не втратити прогрес, якщо очистите браузер чи зміните телефон.`,d=>`${d?`Последняя резервная копия — ${d} дн. назад.`:'Резервной копии ещё нет.'} Тренировки хранятся только в этом браузере: сохраните копию файлом, чтобы не потерять прогресс, если очистите браузер или смените телефон.`],
+ bkNow:['💾 Зберегти копію','💾 Сохранить копию']});
+const BKK='gymdiary.bk';
+const bkRemind=()=>{if(HOSTAI||hist().length<3)return'';const l=localStorage.getItem(BKK),d=l?Math.round((pd(today())-pd(l))/864e5):0;if(l&&d<14)return'';
+ return`<div class="note">${T('bkRem',d)}<button class="btn wide" data-a="bkfile" style="margin-top:8px">${T('bkNow')}</button></div>`};
+const ormRow=(w,r)=>{w=num(String(w).replace(',','.'));r=parseInt(r)||0;if(!(w>0)||r<1||r>20)return'';const m=e1(w,r),rd=x=>Math.round(x/2.5)*2.5;
+ return`<p class="cue"><b>${T('ormRes',kg(Math.round(m*10)/10))}</b></p><table class="otab" style="width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums"><tr class="mut sm"><th style="text-align:left">${T('ormPct')}</th><th style="text-align:right">${T('ormKg')}</th><th style="text-align:right">${T('ormReps')}</th></tr>${[100,95,90,85,80,75,70,65,60,50].map(p=>`<tr style="border-top:1px solid var(--line)"><td style="padding:6px 0">${p}%</td><td style="text-align:right"><b>${kg(rd(m*p/100))}</b> кг</td><td style="text-align:right">${p===100?1:Math.max(1,Math.round(30*(100/p-1)))}</td></tr>`).join('')}</table><p class="mut sm">${T('ormNote')}</p>`};
+let INST=null;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();INST=e;try{if(V==='program')render()}catch(x){}});
+const isApp=()=>{try{return matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}catch(e){return false}};
+const instHtml=()=>HOSTAI?'':`<h2 class="h">${T('inst')}</h2>${isApp()?`<p class="mut">${T('instOk')}</p>`:`<p class="mut">${T('instP')}</p>${INST?`<button class="btn pri wide" data-a="inst">${T('instBtn')}</button>`:''}<p class="mut sm">${/iphone|ipad|ipod/i.test(navigator.userAgent)?T('instIOS'):T('instAnd')}</p>`}`;
+Object.assign(ACT,{
+ orm:()=>{const v=S.orm||{w:'',r:''};openSheet(T('ormH').replace('🧮 ',''),`<p class="mut">${T('ormP')}</p><div class="grid2"><div><label for="ormw">${T('ormW')}</label><input id="ormw" inputmode="decimal" value="${esc(String(v.w))}" placeholder="100"></div><div><label for="ormr">${T('ormR')}</label><input id="ormr" inputmode="numeric" value="${esc(String(v.r))}" placeholder="5"></div></div><div id="ormo">${ormRow(v.w,v.r)}</div>`)},
+ inst:async()=>{if(!INST)return;INST.prompt();try{await INST.userChoice}catch(e){}INST=null;render()}});
+document.addEventListener('input',ev=>{const id=ev.target.id;if(id==='ormw'||id==='ormr'){const w=$('ormw').value,r=$('ormr').value;S.orm={w,r};$('ormo').innerHTML=ormRow(w,r)}});
+try{if('serviceWorker' in navigator&&window.top===window&&/(^|\.)github\.io$|^localhost$|^127\.0\.0\.1$/.test(location.hostname))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}catch(e){}
+
 /* ---------- share programs with friends: link, file or code ---------- */
 Object.assign(TX,{
  shareProg:['📤 Поділитися програмою','📤 Поделиться программой'],shareDay:['📤 Поділитися днем','📤 Поделиться днём'],shareTpl:['📤 Поділитися шаблоном','📤 Поделиться шаблоном'],
@@ -1680,7 +1713,7 @@ Object.assign(ACT,{
   const old={days:S.days,cur:S.cur,pday:S.pday,starter:S.starter},nd=p.days.map(d=>({id:uid(),name:d.name,ex:d.ex.map(mkEx)}));
   if(m==='replace'){S.days=nd;S.cur=nd[0].id;S.pday=S.cur}else{S.days=[...S.days,...nd];S.pday=nd[0].id;if(!S.cur)S.cur=nd[0].id}
   IMP=null;saveProg();closeSheet();go('program');toast(m==='replace'?T('progRepl'):T('addedProg'),()=>{Object.assign(S,old);saveProg();render()})},
- bkfile:()=>fileSave('gym-diary-backup-'+today()+'.json',JSON.stringify({v:1,days:S.days,lib:S.lib,tpl:S.tpl,set:S.set,body:S.body,meas:S.meas,H})),
+ bkfile:()=>{fileSave('gym-diary-backup-'+today()+'.json',JSON.stringify({v:1,days:S.days,lib:S.lib,tpl:S.tpl,set:S.set,body:S.body,meas:S.meas,H}));try{localStorage.setItem(BKK,today())}catch(e){}if(V==='history')render()},
  bkopen:()=>{FPURP='backup';$('ffile').click()},
  csv:()=>{if(!H.length){toast(T('csvE'));return}fileSave('gym-diary-'+today()+'.csv',histCSV(),'text/csv;charset=utf-8')},
  wshare:t=>{const s=hist().find(x=>x.id===t.dataset.id);if(s)shareTxt(woText(s),T('woTxt',dm(s.date),s.day))}});
