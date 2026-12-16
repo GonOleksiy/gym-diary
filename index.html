@@ -331,6 +331,9 @@ p.cue.sm{margin:4px 0}
 .hbchk span{width:22px;height:22px;border-radius:7px;border:2px solid var(--line);display:grid;place-items:center;font-weight:700;flex:none}.hbchk.on{border-color:var(--grn,#2e9e5b)}.hbchk.on span{background:var(--grn,#2e9e5b);border-color:transparent;color:#fff}
 .hbdots{display:flex;gap:3px}.hbdots i{width:7px;height:7px;border-radius:50%;background:var(--line)}.hbdots i.on{background:var(--grn,#2e9e5b)}
 .qgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 12px}.qgrid .btn{justify-content:center;margin:0}
+.rmrow{display:grid;grid-template-columns:118px 1fr auto;gap:6px;align-items:center;margin:6px 0}.rmrow input{margin:0;min-width:0}.rmrow input[type=time]{padding-left:8px;padding-right:4px}
+.rmnext{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;border-radius:12px;background:var(--card);border:1px solid var(--line);margin:10px 0;font-size:14px}
+.mlck{display:flex;gap:10px;align-items:center;padding:6px 0;font-size:14px}.mlck input{width:auto;margin:0}.fchips small{font-size:11px}.fchips a{flex:none;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:10px 14px;font-size:14px;font-weight:600;text-decoration:none;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -397,7 +400,7 @@ const TX={
  hint:[(n,w)=>`Усі підходи на ${n}+ повторів — спробуйте ${w} кг`,(n,w)=>`Все подходы на ${n}+ повторов — попробуйте ${w} кг`],
  record:['Рекорд','Рекорд'],newPR:['Новий рекорд: ','Новый рекорд: '],swToday:['Заміна на сьогодні','Замена на сегодня'],addedToday:['Додано сьогодні','Добавлено сегодня'],
  hW:['Вага, кг','Вес, кг'],hR:['Повтори','Повторы'],hT:['Час, с','Время, с'],hMin:['Хвилини','Минуты'],hKm:['Км','Км'],secs:['секунд','секунд'],
- addSet:['+ Підхід','+ Подход'],asPrev:['Як минулого разу','Как в прошлый раз'],
+ addSet:['+ Підхід','+ Подход'],rmSet1:['− Підхід','− Подход'],asPrev:['Як минулого разу','Как в прошлый раз'],
  uR:['повт.','повт.'],uS:['с','с'],uM:['хв','мин'],noRest:['без відпочинку','без отдыха'],
  perSide:['На сторону: ','На сторону: '],onlyBar:['Лише гриф','Только гриф'],lack:[w=>`. Не вистачає ${w} кг`,w=>`. Не хватает ${w} кг`],lessBar:[w=>`Менше за вагу грифа (${w} кг)`,w=>`Меньше веса грифа (${w} кг)`],
  actions:['Дії з вправою','Действия с упражнением'],setN:['підхід','подход'],how:['Як виконувати','Как выполнять'],wUp:['Більше','Больше'],wDown:['Менше','Меньше'],
@@ -1089,7 +1092,7 @@ const card=(e,dr,sk)=>{const m=meta(e),id=esc(e.id),N=nm(e.n);
  <div class="prev">${esc(prev)}</div>${hint}${b?`<div class="rec">${T('record')}: ${esc(fmtSet(b.t,[b.w,b.r]))} (${dm(b.date)})</div>`:''}<div class="pr" id="pr-${id}"></div>
  <div class="colh"><span></span><span>${heads[0]}</span><span>${heads[1]}</span><span></span></div>${rowsH}
  ${m.bar&&m.t==='wr'?`<div class="plates" id="pl-${id}"></div>`:''}
- <div class="exf"><button class="lnk" data-a="addset" data-e="${id}">${T('addSet')}</button>${ls?`<button class="lnk" data-a="asprev" data-e="${id}">${T('asPrev')}</button>`:''}</div></article>`};
+ <div class="exf"><button class="lnk" data-a="addset" data-e="${id}">${T('addSet')}</button>${n>1?`<button class="lnk" data-a="rmset" data-e="${id}">${T('rmSet1')}</button>`:''}${ls?`<button class="lnk" data-a="asprev" data-e="${id}">${T('asPrev')}</button>`:''}</div></article>`};
 
 const vWorkout=()=>{const d=D();
  if(!d)return`<div class="empty"><h2>${T('noProg')}</h2><p class="mut">${T('noProgP')}</p><a class="btn pri wide" href="#program">${T('mkProg')}</a><a class="btn wide" href="#library">${T('readyTpl')}</a></div>`;
@@ -1490,11 +1493,11 @@ const vFood=()=>{const t=targets(),p=S.prof,L=S.food[today()]||[],s=daySum(L);
  </div></details>
  ${t?`<div class="tiles"><div>${T('kcal')}<b>${t.kcal}</b></div><div>${T('prot')}<b>${t.p} г</b></div><div>${T('fat')}<b>${t.f} г</b></div><div>${T('carb')}<b>${t.c} г</b></div></div><p class="mut sm">${T('fExpl',t.bmr,t.tdee)} ${T('waterFib',t.water,t.fiber)}</p>`:''}
  <h2 class="h">${T('todayF')}</h2>
- <div class="mapbox">${fbar(T('kcal'),s.k,t&&t.kcal,'var(--red)')}${fbar(T('prot'),s.p,t&&t.p,'var(--blue)')}${fbar(T('fat'),s.f,t&&t.f,'var(--yel)')}${fbar(T('carb'),s.c,t&&t.c,'var(--grn)')}</div>${waterHtml(t)}
+ <div class="mapbox">${fbar(T('kcal'),s.k,t&&t.kcal,'var(--red)')}${fbar(T('prot'),s.p,t&&t.p,'var(--blue)')}${fbar(T('fat'),s.f,t&&t.f,'var(--yel)')}${fbar(T('carb'),s.c,t&&t.c,'var(--grn)')}</div>${rmNextHtml()}${waterHtml(t)}
  ${SM?`<div class="row"><button class="btn pri" data-a="fphoto">${T('fPhoto')}</button><button class="btn" data-a="fdesc">${T('fDesc')}</button><button class="btn" data-a="fman">${T('fManual')}</button></div>`:`<div class="row"><button class="btn pri" data-a="fdb">${T('fdb')}</button><button class="btn" data-a="fman">${T('fManual')}</button></div><button class="btn wide" data-a="aikey">${T('akBtn')}</button>`}${SM?`<button class="btn wide" data-a="fdb">${T('fdb')}</button>`:''}${(()=>{const d=new Date();d.setDate(d.getDate()-1);return(S.food[ds(d)]||[]).length?`<button class="btn wide" data-a="yest">${T('yest')}</button>`:''})()}
  <div id="fout"></div>
  ${L.length?L.map(x=>`<div class="li" style="cursor:default"><span class="lt">${esc(x.n)}<small>${esc(macroTxt(x))}</small></span><button class="btn danger" data-a="fdel" data-id="${esc(x.id)}" aria-label="${T('del')}">✕</button></div>`).join(''):`<p class="mut">${T('fEmpty')}</p>`}
- ${recent.length?`<h3 class="gh">${T('recent')}</h3><div class="fchips">${recent.map(x=>`<button data-a="fre" data-n="${esc(x.n)}">+ ${esc(x.n)}</button>`).join('')}</div>`:''}${weekHtml(t)}
+ ${mlHtml()}${snHtml()}${recent.length?`<h3 class="gh">${T('recent')}</h3><div class="fchips">${recent.map(x=>`<button data-a="fre" data-n="${esc(x.n)}">+ ${esc(x.n)}</button>`).join('')}</div>`:''}${weekHtml(t)}
  <h2 class="h">${T('bodyH')}</h2><p class="mut">${T('bodyP')}</p>${SM?`<button class="btn wide" data-a="bodyphoto">${T('bodyBtn')}</button>`:`<p class="note">${T('aiNA')}</p><button class="btn wide" data-a="aikey">${T('akBtn')}</button>`}<div id="bodyout">${bodyAIHtml()}</div>
  <h2 class="h">${T('planH')}</h2><p class="mut">${T('planP')}</p>${SM?`<textarea id="fpref" rows="2" placeholder="${T('prefPh')}">${esc(p.pref||'')}</textarea><button class="btn pri wide" data-a="aiplan">${T('mkPlan')}</button>`:`<p class="note">${T('aiNA')}</p>`}<div id="planout">${planHtml()}</div>
  <p class="mut sm" style="margin-top:22px">${T('disclaimer')}</p>`};
@@ -2007,6 +2010,103 @@ Object.assign(ACT,{
  hbdel:t=>{if(!confirm(T('hbDel')))return;HB().list.splice(+t.dataset.i,1);put('nutrition');$('hbbox').innerHTML=hbSheet();render()}});
 WIDS.splice(2,0,'hab','goal');WNAME.hab='wHab';WNAME.goal='wGoal';
 {const _sv=ACT.save;ACT.save=(...a)=>{const r=_sv(...a);try{glCheck()}catch(e){}return r}}
+
+/* ---------- nutrition: meal reminders, what to eat now, saved meals, more foods ---------- */
+Object.assign(TX,{
+ rmH:['⏰ Нагадування про їжу','⏰ Напоминания о еде'],rmBtn:['⏰ Нагадування','⏰ Напоминания'],
+ rmP:['Телефон нагадає, коли час їсти й пити воду. Сповіщення приходять, поки застосунок відкритий або згорнутий у фоні.','Телефон напомнит, когда пора есть и пить воду. Уведомления приходят, пока приложение открыто или свёрнуто в фоне.'],
+ rmCal:['📅 Додати в календар телефону','📅 Добавить в календарь телефона'],rmGP:['Або додайте кожен прийом у Google Календар окремо, натисніть потрібний і збережіть щоденну подію. На Android це найнадійніше.','Или добавьте каждый приём в Google Календарь отдельно, нажмите нужный и сохраните ежедневное событие. На Android это надёжнее всего.'],rmCalP:['Щоб нагадування працювали завжди, навіть коли застосунок закритий, додайте їх у календар: відкрийте завантажений файл, і календар сам створить щоденні події зі сповіщенням.','Чтобы напоминания работали всегда, даже когда приложение закрыто, добавьте их в календарь: откройте скачанный файл, и календарь сам создаст ежедневные события с уведомлением.'],
+ rmOn:['🔔 Увімкнути сповіщення','🔔 Включить уведомления'],rmOff:['🔕 Вимкнути сповіщення','🔕 Выключить уведомления'],rmIsOn:['Сповіщення увімкнено','Уведомления включены'],rmDenied:['Сповіщення заборонені в налаштуваннях браузера. Дозвольте їх для цього сайту або скористайтеся календарем.','Уведомления запрещены в настройках браузера. Разрешите их для этого сайта или воспользуйтесь календарём.'],rmNA:['Цей браузер не підтримує сповіщення — скористайтеся календарем.','Этот браузер не поддерживает уведомления — воспользуйтесь календарём.'],
+ rmMeals:['Прийоми їжі','Приёмы пищи'],rmAdd:['+ Прийом їжі','+ Приём пищи'],rmWat:['Нагадувати пити воду','Напоминать пить воду'],rmWOff:['Ні','Нет'],rmWEv:[h=>'кожні '+h+' год',h=>'каждые '+h+' ч'],rmTest:['Перевірити сповіщення','Проверить уведомление'],
+ rmDef:[['Сніданок','Обід','Перекус','Вечеря'],['Завтрак','Обед','Перекус','Ужин']],rmNew:['Перекус','Перекус'],
+ rmNow:[n=>'🍽 Час поїсти: '+n,n=>'🍽 Пора поесть: '+n],rmBody:[(k,K,p)=>`Сьогодні ${k} з ${K} ккал. Білка лишилося ≈ ${p} г.`,(k,K,p)=>`Сегодня ${k} из ${K} ккал. Белка осталось ≈ ${p} г.`],rmBody0:['Не забудьте записати, що з’їли.','Не забудьте записать, что съели.'],
+ rmWatT:['💧 Час випити води','💧 Пора выпить воды'],rmWatB:[(a,b)=>`Випито ${a} з ${b} л. Склянка води — і далі.`,(a,b)=>`Выпито ${a} из ${b} л. Стакан воды — и дальше.`],rmTestB:['Так виглядатиме нагадування 👍','Так будет выглядеть напоминание 👍'],
+ rmNext:[(n,t,p)=>`⏰ Наступний прийом: <b>${n}</b> о ${t}${p?` · ≈ ${p} г білка`:''}`,(n,t,p)=>`⏰ Следующий приём: <b>${n}</b> в ${t}${p?` · ≈ ${p} г белка`:''}`],rmPer:[p=>`На кожен прийом — приблизно ${p} г білка: так він засвоюється найкраще.`,p=>`На каждый приём — примерно ${p} г белка: так он усваивается лучше всего.`],
+ rmCalEv:[n=>'🍽 '+n,n=>'🍽 '+n],rmCalWat:['💧 Випити води','💧 Выпить воды'],
+ snH:['🥗 Що з’їсти зараз','🥗 Что съесть сейчас'],snP:[(p,k)=>`До норми лишилося ≈ ${p} г білка і ${k} ккал. Ось що добре закриє залишок:`,(p,k)=>`До нормы осталось ≈ ${p} г белка и ${k} ккал. Вот что хорошо закроет остаток:`],
+ snCarb:[(k)=>`Білок уже набрано 💪 Лишилося ${k} ккал — можна додати вуглеводів чи корисних жирів:`,(k)=>`Белок уже набран 💪 Осталось ${k} ккал — можно добавить углеводов или полезных жиров:`],snDone:['Норму на сьогодні виконано ✓ Далі — вода й відпочинок.','Норма на сегодня выполнена ✓ Дальше — вода и отдых.'],snNoT:['Заповніть профіль вище — і тут з’являться підказки, що з’їсти.','Заполните профиль выше — и здесь появятся подсказки, что съесть.'],snMore:['🔄 Інші варіанти','🔄 Другие варианты'],
+ mlH:['⭐ Мої страви','⭐ Мои блюда'],mlSave:['⭐ Зберегти як страву','⭐ Сохранить как блюдо'],mlSaveH:['Нова страва','Новое блюдо'],mlPick:['Позначте продукти, з яких складається страва:','Отметьте продукты, из которых состоит блюдо:'],mlName:['Назва страви','Название блюда'],mlNamePh:['Наприклад, «Мій сніданок»','Например, «Мой завтрак»'],
+ mlOk:[n=>'Страву «'+n+'» збережено',n=>'Блюдо «'+n+'» сохранено'],mlNeed:['Оберіть хоча б один продукт і вкажіть назву','Выберите хотя бы один продукт и укажите название'],mlAdded:[n=>'Додано: '+n,n=>'Добавлено: '+n],mlDel:['Видалити страву?','Удалить блюдо?'],mlEdit:['Керувати стравами','Управлять блюдами'],mlP:['Збережіть сніданок чи улюблений перекус — і додавайте його одним натиском.','Сохраните завтрак или любимый перекус — и добавляйте его одним нажатием.']});
+
+FDB.push(
+ ['Сир кисломолочний 9%','Творог 9%',159,16.7,9,2,150],['Ряжанка 4%','Ряженка 4%',67,2.8,4,4.2,250],['Сметана 15%','Сметана 15%',162,2.6,15,3,30],['Йогурт питний','Йогурт питьевой',70,2.9,2.5,9,250],['Бринза','Брынза',260,17.9,20,0,50],['Сир плавлений','Сыр плавленый',257,16,20,2,30],
+ ['Печінка куряча','Печень куриная',137,20.4,5.9,0.7,150],['Курячі серця','Куриные сердца',159,15.8,10.3,0.8,150],['Куряча грудка копчена','Куриная грудка копчёная',117,19,4,1,100],['Шинка','Ветчина',145,18,7.5,1.5,50],['Сало','Сало',797,2.4,89,0,20],['Скумбрія','Скумбрия',191,18,13.2,0,150],['Шпроти в олії','Шпроты в масле',363,17.4,32.4,0.4,60],['Кальмар','Кальмар',100,18,2.2,2,150],['Крабові палички','Крабовые палочки',73,6,1,10,100],
+ ['Пшоно сухе','Пшено сухое',348,11.5,3.3,66.5,60],['Перловка суха','Перловка сухая',320,9.3,1.1,67,60],['Кукурудзяна крупа суха','Кукурузная крупа сухая',337,8.3,1.2,71,60],['Манка суха','Манка сухая',333,10.3,1,70.6,50],['Пюре картопляне','Пюре картофельное',106,2.5,4,15,200],['Картопля смажена','Картофель жареный',192,2.8,9.5,23.4,150],['Деруни','Драники',210,4,11,24,150],['Млинці','Блины',233,6,10,30,100],['Гречана локшина суха','Гречневая лапша сухая',340,13,1,70,80],
+ ['Груша','Груша',47,0.4,0.3,10.3,150],['Мандарин','Мандарин',38,0.8,0.2,7.5,100],['Ківі','Киви',47,0.8,0.4,8.1,80],['Курага','Курага',232,5.2,0.3,51,30],['Родзинки','Изюм',264,2.9,0.6,66,30],['Кавун','Арбуз',27,0.6,0.1,5.8,300],['Буряк варений','Свёкла варёная',49,1.8,0,10.8,100],['Кабачок','Кабачок',24,0.6,0.3,4.6,150],['Цибуля','Лук',41,1.4,0,8.2,50],['Гриби печериці','Шампиньоны',27,4.3,1,0.1,100],['Квашена капуста','Квашеная капуста',23,1.8,0.1,3,100],['Кукурудза консервована','Кукуруза консервированная',58,2.2,0.4,11.2,80],['Горошок зелений консервований','Горошек зелёный консервированный',55,3.6,0.1,9.8,80],
+ ['Насіння льону','Семена льна',534,18.3,42.2,1.6,10],['Насіння чіа','Семена чиа',486,16.5,30.7,8,15],['Кешью','Кешью',600,18.5,48.5,22.5,30],['Фундук','Фундук',651,15,61.5,9.4,30],['Майонез','Майонез',629,2.4,67,3.9,15],['Кетчуп','Кетчуп',93,1.8,1,22,20],
+ ['Каша вівсяна на воді','Каша овсяная на воде',88,3,1.7,15,250],['Омлет з 2 яєць','Омлет из 2 яиц',184,9.6,15.4,1.9,130],['Котлета куряча','Котлета куриная',190,17,10,7,100],['Плов з куркою','Плов с курицей',180,8,6.5,22,250],['Голубці','Голубцы',140,7,8,10,250],['Суп курячий з локшиною','Суп куриный с лапшой',45,3,1.5,5,350],['Олів’є','Оливье',198,5.5,16.5,7,150],['Бургер','Бургер',254,13,12,24,200],['Суші-рол «Каліфорнія»','Суши-ролл «Калифорния»',176,7,6,23,200],['Гейнер (порошок)','Гейнер (порошок)',380,20,3,68,100],['Казеїн (порошок)','Казеин (порошок)',360,80,1.5,6,30],['Кава з молоком','Кофе с молоком',58,2.8,2.6,5.5,250],['Сік апельсиновий','Сок апельсиновый',45,0.7,0.2,10.4,250]);
+
+/* ---- reminders ---- */
+const REM=()=>{const p=S.prof,r=p.rem=p.rem&&typeof p.rem==='object'?p.rem:{};if(!Array.isArray(r.meals))r.meals=[['08:00',0],['13:00',1],['16:30',2],['19:30',3]].map(([t,i])=>({id:uid(),t,d:i}));r.sent=r.sent||{};if(r.wat==null)r.wat=0;return r};
+const rmName=m=>m.n||(m.d!=null?T('rmDef')[m.d]:T('rmNew'));
+const rmMin=t=>{const [h,m]=String(t||'0:0').split(':').map(Number);return(h||0)*60+(m||0)};
+const nowMin=()=>{const d=new Date();return d.getHours()*60+d.getMinutes()};
+const rmSorted=()=>[...REM().meals].sort((a,b)=>rmMin(a.t)-rmMin(b.t));
+const protPer=()=>{let t=null;try{t=targets()}catch(e){}const n=REM().meals.length||4;return t?Math.round(t.p/n/5)*5:0};
+const rmNote=async(title,body,tag)=>{try{if(!('Notification' in window)||Notification.permission!=='granted')return false;const reg=navigator.serviceWorker&&await navigator.serviceWorker.getRegistration();
+  const o={body,tag,icon:'icon-192.png',badge:'icon-192.png',data:{url:location.href.split('#')[0]+'#food'},vibrate:[200,100,200]};if(reg&&reg.showNotification)await reg.showNotification(title,o);else new Notification(title,o);return true}catch(e){return false}};
+const rmTick=()=>{const r=REM();if(!r.on)return;const d=today(),sent=r.sent[d]=r.sent[d]||[],nm0=nowMin();let ch=0;
+ for(const k in r.sent)if(k<d){delete r.sent[k];ch=1}
+ for(const m of r.meals){const mm=rmMin(m.t);if(nm0>=mm&&nm0-mm<45&&!sent.includes(m.id)){sent.push(m.id);ch=1;let t=null;try{t=targets()}catch(e){}const s=daySum(S.food[d]||[]);
+   const body=t?T('rmBody',Math.round(s.k),t.kcal,Math.max(0,Math.round(t.p-s.p))):T('rmBody0');rmNote(T('rmNow',rmName(m)),body,'meal-'+m.id);if(document.visibilityState==='visible')toast(T('rmNow',rmName(m)))}}
+ if(r.wat>0&&nm0>=9*60&&nm0<=21*60){const slot='w'+Math.floor((nm0-9*60)/(r.wat*60));if(!sent.includes(slot)&&nm0>9*60+5){let t=null;try{t=targets()}catch(e){}const ml=WAT()[d]||0,goal=t?num(String(t.water).replace(',','.'))*1000:2500;
+   sent.push(slot);ch=1;if(ml<goal)rmNote(T('rmWatT'),T('rmWatB',kg(ml/1000),kg(goal/1000)),'water')}}
+ if(ch)saveLocal()};
+setInterval(rmTick,30000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')rmTick()});setTimeout(rmTick,3000);
+const rmIcs=()=>{const r=REM(),st=today().replace(/-/g,''),z=n=>String(n).padStart(2,'0'),ev=[];
+ const add=(id,hm,title,desc)=>{const [h,m]=hm.split(':');ev.push(['BEGIN:VEVENT',`UID:gymdiary-${id}@gonoleksiy.github.io`,`DTSTAMP:${st}T000000Z`,`DTSTART:${st}T${z(h)}${z(m)}00`,'DURATION:PT15M','RRULE:FREQ=DAILY',`SUMMARY:${title}`,`DESCRIPTION:${desc}`,'BEGIN:VALARM','ACTION:DISPLAY',`DESCRIPTION:${title}`,'TRIGGER:PT0M','END:VALARM','END:VEVENT'].join('\r\n'))};
+ const pp=protPer();for(const m of r.meals)add('meal-'+m.id,m.t,T('rmCalEv',rmName(m)),pp?T('rmPer',pp):'');
+ if(r.wat>0)for(let h=9+r.wat;h<=21;h+=r.wat)add('water-'+h,z(h)+':00',T('rmCalWat'),'');
+ return['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Gym Diary//UA','CALSCALE:GREGORIAN',...ev,'END:VCALENDAR'].join('\r\n')};
+const rmSheet=()=>{const r=REM(),ok='Notification' in window,perm=ok?Notification.permission:'na';
+ return`<p class="mut sm">${T('rmP')}</p>${!ok?`<p class="note">${T('rmNA')}</p>`:perm==='denied'?`<p class="note">${T('rmDenied')}</p>`:r.on&&perm==='granted'?`<p class="sm ok"><b>✓ ${T('rmIsOn')}</b></p><div class="row"><button class="btn" data-a="rmtest">${T('rmTest')}</button><button class="btn" data-a="rmoff">${T('rmOff')}</button></div>`:`<button class="btn pri wide" data-a="rmon">${T('rmOn')}</button>`}
+ <h3 class="gh">${T('rmMeals')}</h3>${rmSorted().map(m=>`<div class="rmrow"><input type="time" value="${esc(m.t)}" data-rm="t" data-id="${m.id}" aria-label="${esc(rmName(m))}"><input value="${esc(rmName(m))}" data-rm="n" data-id="${m.id}" maxlength="30"><button class="btn sm danger" data-a="rmdel" data-id="${m.id}" aria-label="✕">✕</button></div>`).join('')}
+ <button class="btn wide" data-a="rmadd">${T('rmAdd')}</button>${protPer()?`<p class="mut sm">${T('rmPer',protPer())}</p>`:''}
+ <h3 class="gh">${T('rmWat')}</h3><div class="seg2" role="group">${[0,1,2,3].map(h=>`<button data-a="rmwat" data-v="${h}" aria-pressed="${r.wat===h}">${h?T('rmWEv',h):T('rmWOff')}</button>`).join('')}</div>
+ <h3 class="gh">📅</h3><p class="mut sm">${T('rmCalP')}</p><button class="btn wide" data-a="rmcal">${T('rmCal')}</button><p class="mut sm" style="margin-top:10px">${T('rmGP')}</p><div class="fchips">${rmSorted().map(m=>`<a href="${rmG(m)}" target="_blank" rel="noopener">📅 ${esc(rmName(m))} ${esc(m.t)}</a>`).join('')}</div>`};
+const rmG=m=>{const st=today().replace(/-/g,''),[h,mi]=m.t.split(':').map(Number),e=h*60+mi+15,z=n=>String(n).padStart(2,'0'),a=`${st}T${z(h)}${z(mi)}00`,b=`${st}T${z(Math.floor(e/60)%24)}${z(e%60)}00`;let tz='';try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||''}catch(x){}
+ return'https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent(T('rmCalEv',rmName(m)))+'&dates='+a+'/'+b+'&recur='+encodeURIComponent('RRULE:FREQ=DAILY')+(tz?'&ctz='+encodeURIComponent(tz):'')+(protPer()?'&details='+encodeURIComponent(T('rmPer',protPer())):'')};
+const rmNextHtml=()=>{const r=REM(),n=nowMin(),L=rmSorted();if(!L.length)return'';const nx=L.find(m=>rmMin(m.t)>n)||L[0];
+ return`<div class="rmnext"><span>${T('rmNext',esc(rmName(nx)),esc(nx.t),protPer())}</span><button class="btn sm" data-a="rem">${r.on?'🔔':'🔕'}</button></div>`};
+
+/* ---- what to eat now ---- */
+let SNS=0;
+const snHtml=()=>{let t=null;try{t=targets()}catch(e){}if(!t)return`<h3 class="gh">${T('snH')}</h3><p class="mut sm">${T('snNoT')}</p>`;
+ const s=daySum(S.food[today()]||[]),rp=Math.round(t.p-s.p),rk=Math.round(t.kcal-s.k);if(rk<80)return`<h3 class="gh">${T('snH')}</h3><p class="sm">${T('snDone')}</p>`;
+ const prot=rp>=10,per=Math.max(20,Math.min(45,protPer()||35,rp));let c=FDB.map((x,i)=>({x,i})).filter(({x})=>x[2]>0&&(prot?x[3]>=8&&x[3]/x[2]*100>=7:x[5]>=10||x[4]>=10)&&!/Цукор|Майонез|Кетчуп|Сало|Піца|Шаурма|Бургер|Гейнер/.test(x[0]));
+ c=c.map(o=>{const x=o.x;let g=prot?per/x[3]*100:Math.min(rk*.5,300)/x[2]*100;g=Math.min(g,x[6]>0?Math.max(x[6]*2,100):300,rk/x[2]*100);g=Math.max(10,Math.round(g/10)*10);return{...o,g,sc:prot?x[3]/x[2]:1/(1+Math.abs(x[2]*g/100-Math.min(rk,350))/100)}}).sort((a,b)=>b.sc-a.sc);
+ const top=c.slice(0,18),pick=[];for(let k=0;k<top.length&&pick.length<5;k++){const o=top[(k+SNS*5)%top.length];if(!pick.includes(o))pick.push(o)}
+ return`<h3 class="gh">${T('snH')}</h3><p class="mut sm">${prot?T('snP',rp,rk):T('snCarb',rk)}</p>${pick.map(({x,i,g})=>{const m=fdbCalc(x,g);return`<button class="li" data-a="snadd" data-i="${i}" data-g="${g}"><span class="lt">${esc(fdbName(x).replace(/\s*\(1 шт.*\)$/,''))} · ${g} г<small>${m.k} ккал · ${T('prot')} ${kg(m.p)} г</small></span><span class="plus" aria-hidden="true">+</span></button>`}).join('')}<button class="btn sm ghost" data-a="snmore">${T('snMore')}</button>`};
+
+/* ---- saved meals ---- */
+const ML2=()=>(S.prof.meals=Array.isArray(S.prof.meals)?S.prof.meals:[]);
+const mlHtml=()=>{const M=ML2(),L=S.food[today()]||[];if(!M.length&&!L.length)return'';
+ return`<h3 class="gh">${T('mlH')}</h3>${M.length?`<div class="fchips">${M.map((m,i)=>{const s=daySum(m.items);return`<button data-a="mladd" data-i="${i}">+ ${esc(m.n)} <small class="mut">${Math.round(s.k)}</small></button>`}).join('')}</div>`:`<p class="mut sm">${T('mlP')}</p>`}
+ <div class="row">${L.length?`<button class="btn sm" data-a="mlnew">${T('mlSave')}</button>`:''}${M.length?`<button class="btn sm ghost" data-a="mlman">${T('mlEdit')}</button>`:''}</div>`};
+
+Object.assign(ACT,{
+ rem:()=>openSheet(T('rmH'),`<div id="rmbox">${rmSheet()}</div>`),
+ rmon:async()=>{if(!('Notification' in window))return;let p=Notification.permission;if(p==='default'){try{p=await Notification.requestPermission()}catch(e){}}
+  if(p==='granted'){REM().on=true;const sent=REM().sent[today()]=REM().sent[today()]||[];for(const m of REM().meals)if(rmMin(m.t)<=nowMin()&&!sent.includes(m.id))sent.push(m.id);put('nutrition');rmNote(T('rmIsOn'),T('rmTestB'),'test')}
+  const b=$('rmbox');if(b)b.innerHTML=rmSheet();render()},
+ rmoff:()=>{REM().on=false;put('nutrition');$('rmbox').innerHTML=rmSheet();render()},
+ rmtest:async()=>{const ok=await rmNote(T('rmNow',rmName(rmSorted()[0]||{d:0})),T('rmTestB'),'test');if(!ok)toast(T('rmDenied'))},
+ rmadd:()=>{REM().meals.push({id:uid(),t:'11:00',n:T('rmNew')});put('nutrition');$('rmbox').innerHTML=rmSheet()},
+ rmdel:t=>{const r=REM();r.meals=r.meals.filter(m=>m.id!==t.dataset.id);put('nutrition');$('rmbox').innerHTML=rmSheet();render()},
+ rmwat:t=>{REM().wat=+t.dataset.v;put('nutrition');$('rmbox').innerHTML=rmSheet()},
+ rmcal:()=>fileSave('nagaduvannya-yizha.ics',rmIcs(),'text/calendar'),
+ snadd:t=>{const x=FDB[+t.dataset.i],g=num(t.dataset.g);if(x&&g>0)addFood([fdbCalc(x,g)])},
+ snmore:()=>{SNS++;render()},
+ mladd:t=>{const m=ML2()[+t.dataset.i];if(!m)return;addFood(m.items.map(({id,...x})=>x));toast(T('mlAdded',m.n))},
+ mlnew:()=>{const L=S.food[today()]||[];openSheet(T('mlSaveH'),`<p class="mut sm">${T('mlPick')}</p>${L.map(x=>`<label class="mlck"><input type="checkbox" value="${esc(x.id)}" checked> <span>${esc(x.n)}<small class="mut"> · ${nn(x.k)} ккал</small></span></label>`).join('')}
+  <label for="mln" style="margin-top:10px;display:block">${T('mlName')}</label><input id="mln" maxlength="40" placeholder="${T('mlNamePh')}"><button class="btn pri wide" data-a="mlsave" style="margin-top:10px">${T('mlSave')}</button>`)},
+ mlsave:()=>{const n=($('mln').value||'').trim().slice(0,40),ids=new Set([...document.querySelectorAll('.mlck input:checked')].map(i=>i.value)),items=(S.food[today()]||[]).filter(x=>ids.has(x.id)).map(({id,...x})=>x);
+  if(!n||!items.length)return toast(T('mlNeed'));ML2().push({id:uid(),n,items});put('nutrition');closeSheet();render();toast(T('mlOk',n))},
+ mlman:()=>openSheet(T('mlH'),`<div id="mlbox">${mlMan()}</div>`),
+ mldel:t=>{if(!confirm(T('mlDel')))return;ML2().splice(+t.dataset.i,1);put('nutrition');$('mlbox').innerHTML=mlMan();render()}});
+const mlMan=()=>ML2().map((m,i)=>{const s=daySum(m.items);return`<div class="li" style="cursor:default"><span class="lt">${esc(m.n)}<small>${esc(m.items.map(x=>x.n).join(', '))} · ${Math.round(s.k)} ккал · ${T('prot')} ${Math.round(s.p)} г</small></span><button class="btn danger" data-a="mldel" data-i="${i}" aria-label="✕">✕</button></div>`}).join('')||`<p class="mut">${T('mlP')}</p>`;
+document.addEventListener('change',e=>{const el=e.target;if(!el.dataset||!el.dataset.rm)return;const m=REM().meals.find(x=>x.id===el.dataset.id);if(!m)return;
+ if(el.dataset.rm==='t'){if(/^\d{1,2}:\d{2}$/.test(el.value)){m.t=el.value;const sent=REM().sent[today()];if(sent&&rmMin(m.t)>nowMin()){const j=sent.indexOf(m.id);if(j>=0)sent.splice(j,1)}}}else{m.n=el.value.trim().slice(0,30)||rmName({d:m.d});delete m.d}put('nutrition');render()});
 
 /* photos missing locally (Claude copy is limited to 512 files) load from the public site */
 document.addEventListener('error',ev=>{const t=ev.target;if(t&&t.tagName==='IMG'&&!t.dataset.fb){const m=(t.getAttribute('src')||'').match(/^img\/([^?#]+)$/);if(m){t.dataset.fb=1;t.src='https://gonoleksiy.github.io/gym-diary/img/'+m[1]}}},true);
