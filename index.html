@@ -990,10 +990,13 @@ const lib=n=>LM.get(key(n))||LM.get(ALIAS[key(n)]||'-');
 const meta=e=>{const l=lib(e.n)||{};return{m:e.m||l.m||'Інше',t:e.t||l.t||'wr',bar:e.bar!=null?!!e.bar:!!l.bar,eq:l.eq||'o',pat:l.pat}};
 const libOf=e=>{const m=meta(e),x=exMus(e);return{n:e.n,...m,p:x.p,s:x.s}};
 const defP=l=>l.t==='c'?{s:1,lo:20,hi:30,rest:0}:l.t==='t'?{s:3,lo:30,hi:60,rest:60}:l.bar?{s:3,lo:6,hi:10,rest:150}:{s:3,lo:8,hi:12,rest:90};
-const mkEx=x=>{const l=lib(x.n)||{},n=l.n||x.n,m={m:x.m||l.m||'Інше',t:x.t||l.t||'wr',bar:x.bar!=null?!!x.bar:!!l.bar},d=defP(m);return{id:uid(),n,s:x.s??d.s,lo:x.lo??d.lo,hi:x.hi??d.hi,rest:x.rest??d.rest,...m,note:x.note||''}};
+const mkEx=x=>{const l=lib(x.n)||{},n=l.n||x.n,m={m:x.m||l.m||'Інше',t:x.t||l.t||'wr',bar:x.bar!=null?!!x.bar:!!l.bar},d=defP(m);return{id:uid(),n,s:!Array.isArray(x.s)&&+x.s>0?Math.round(+x.s):d.s,lo:x.lo??d.lo,hi:x.hi??d.hi,rest:x.rest??d.rest,...m,note:x.note||''}};
 const fromTpl=t=>t.days.map(d=>({id:uid(),name:dN(d),ex:d.ex.map(mkEx)}));
 const tplDays=days=>days.map(d=>({name:d.name,ex:d.ex.map(({id,...x})=>({...x}))}));
 if(!Array.isArray(S.days)){S.days=fromTpl(TPLB[0]);S.starter=true}
+const nS=e=>{const v=Array.isArray(e.s)?0:Math.round(+e.s);return v>0?Math.min(v,30):defP(meta(e)).s};
+const setN=(e,dr)=>{const rows=(dr&&dr[e.id])||[],o=dr&&dr._n?dr._n[e.id]:null;return o!=null?Math.max(1,o):Math.max(nS(e),rows.length)};
+for(const d of S.days)for(const e of d.ex||[])if(Array.isArray(e.s)||!(+e.s>0))e.s=nS(e);
 const DEMO=[
  {id:'demo1',date:ago(9),day:'День А',demo:1,dur:58,ex:{'Присідання зі штангою':[[70,8],[70,8],[70,7]],'Жим штанги лежачи':[[57.5,8],[57.5,7],[57.5,6]],'Тяга верхнього блоку':[[50,12],[50,11],[50,10]]}},
  {id:'demo2',date:ago(7),day:'День Б',demo:1,dur:55,ex:{'Станова тяга':[[90,5],[90,5],[90,5]],'Жим штанги стоячи':[[37.5,8],[37.5,7],[37.5,6]],'Тяга штанги в нахилі':[[50,10],[50,9],[50,9]]}},
@@ -1027,7 +1030,7 @@ const PD=()=>S.days.find(d=>d.id===S.pday)||D();
 const DR=d=>(S.draft[d.id]=S.draft[d.id]||{});
 const todayEx=d=>{const dr=S.draft[d.id]||{},sw=dr._swap||{};return[...d.ex.map(e=>sw[e.id]?{...e,...sw[e.id],id:e.id,note:'',_sw:1}:e),...(dr._extra||[]).map(e=>({...e,_x:1}))]};
 const cell=(id,j)=>{const dr=DR(D()),a=dr[id]=dr[id]||[];while(a.length<=j)a.push({});return a[j]};
-const wsum=d=>{const dr=S.draft[d.id]||{},sk=dr._skip||{};let done=0,total=0,t=0;for(const e of todayEx(d)){if(sk[e.id])continue;const rows=dr[e.id]||[];total+=Math.max(e.s||1,rows.length);for(const r of rows)if(r&&r.d){done++;if(meta(e).t==='wr')t+=num(r.w)*num(r.r)}}return{done,total,t}};
+const wsum=d=>{const dr=S.draft[d.id]||{},sk=dr._skip||{};let done=0,total=0,t=0;for(const e of todayEx(d)){if(sk[e.id])continue;const rows=dr[e.id]||[];total+=setN(e,dr);for(const r of rows)if(r&&r.d){done++;if(meta(e).t==='wr')t+=num(r.w)*num(r.r)}}return{done,total,t}};
 const elapsed=dr=>dr&&dr._start?Math.max(1,Math.round((Date.now()-dr._start)/60000))+' '+T('uM'):'—';
 const dayMus=d=>[...new Set(d.ex.map(e=>meta(e).m))].filter(m=>MG.includes(m));
 
@@ -1070,10 +1073,10 @@ const markCur=()=>{let f=false;document.querySelectorAll('#view .ex:not(.skip) .
 
 const card=(e,dr,sk)=>{const m=meta(e),id=esc(e.id),N=nm(e.n);
  if(sk[e.id])return`<article class="ex skip"><div class="exh"><div class="tt"><h3>${esc(N)}</h3><div class="sub">${T('skipped')}</div></div><button class="btn" data-a="unskip" data-e="${id}">${T('ret')}</button></div></article>`;
- const rows=dr[e.id]||[],n=Math.max(e.s||1,rows.length),ls=last(e.n),b=best(e.n),rng=rngTxt(e);
+ const rows=dr[e.id]||[],n=setN(e,dr),ls=last(e.n),b=best(e.n),rng=rngTxt(e);
  let prev=T('noRec'),hint='';
  if(ls){const a=ls.ex[e.n];prev=T('lastT',dm(ls.date),ls.demo)+a.map(x=>fmtSet(m.t,x)).join(', ');
-  if(m.t==='wr'&&e.hi&&a.length>=(e.s||1)&&a.every(x=>x[1]>=e.hi)){const top=Math.max(...a.map(x=>x[0]));const inc=['Квадрицепс','Задня поверхня стегна','Сідниці'].includes(m.m)?S.set.step*2:S.set.step;hint=`<div class="hint">${T('hint',e.hi,kg(top+inc))}</div>`}}
+  if(m.t==='wr'&&e.hi&&a.length>=nS(e)&&a.every(x=>x[1]>=e.hi)){const top=Math.max(...a.map(x=>x[0]));const inc=['Квадрицепс','Задня поверхня стегна','Сідниці'].includes(m.m)?S.set.step*2:S.set.step;hint=`<div class="hint">${T('hint',e.hi,kg(top+inc))}</div>`}}
  const allDone=rows.length>=n&&rows.slice(0,n).every(r=>r&&r.d);
  const heads=m.t==='t'?[T('hT'),'']:m.t==='c'?[T('hMin'),T('hKm')]:[T('hW'),T('hR')];
  const rowsH=Array.from({length:n},(_,j)=>{const r=rows[j]||{},pv=ls&&ls.ex[e.n][j],cls=r.d?'set done':'set',J=`data-e="${id}" data-j="${j}"`,AL=`${esc(N)}, ${T('setN')} ${j+1}`;
@@ -1081,7 +1084,7 @@ const card=(e,dr,sk)=>{const m=meta(e),id=esc(e.id),N=nm(e.n);
   if(m.t==='t')return`<div class="${cls}"><span class="no">${j+1}</span><div class="stp"><button data-a="st" data-f="r" data-d="-1" ${J} aria-label="−5 ${T('uS')}">−</button><input id="r-${id}-${j}" data-f="r" ${J} inputmode="numeric" aria-label="${AL}" value="${esc(r.r??'')}" placeholder="${pv?pv[1]:esc(rng)}"><button data-a="st" data-f="r" data-d="1" ${J} aria-label="+5 ${T('uS')}">+</button></div><span class="u">${T('secs')}</span>${chk}</div>`;
   if(m.t==='c')return`<div class="${cls}"><span class="no">${j+1}</span><input id="w-${id}-${j}" data-f="w" ${J} inputmode="decimal" aria-label="${AL}, ${T('hMin')}" value="${esc(r.w??'')}" placeholder="${pv?esc(kg(pv[0])):esc(rng)}"><input id="r-${id}-${j}" data-f="r" ${J} inputmode="decimal" aria-label="${AL}, км" value="${esc(r.r??'')}" placeholder="${pv&&pv[1]?esc(kg(pv[1])):'км'}">${chk}</div>`;
   return`<div class="${cls}"><span class="no">${j+1}</span><div class="stp"><button data-a="st" data-f="w" data-d="-1" ${J} aria-label="${T('wDown')}">−</button><input id="w-${id}-${j}" data-f="w" ${J} inputmode="decimal" aria-label="${AL}, ${T('hW')}" value="${esc(r.w??'')}" placeholder="${pv?esc(kg(pv[0])):'кг'}"><button data-a="st" data-f="w" data-d="1" ${J} aria-label="${T('wUp')}">+</button></div><input id="r-${id}-${j}" data-f="r" ${J} inputmode="numeric" aria-label="${AL}, ${T('hR')}" value="${esc(r.r??'')}" placeholder="${pv?pv[1]:esc(rng)}">${chk}</div>`}).join('');
- return`<article class="ex${allDone?' alldone':''}"><div class="exh"><button class="th" data-a="how" data-e="${id}" aria-label="${T('how')}: ${esc(N)}">${thumb(libOf(e)).replace(/^<span class="th">|<\/span>$/g,'')}</button><div class="tt"><h3>${esc(N)}</h3><div class="sub">${esc(MN(m.m))} · ${e.s||1}×${esc(rng)} ${unit(m.t)} · ${restTxt(e.rest)}</div></div><button class="more" data-a="exmenu" data-e="${id}" aria-label="${T('actions')}">⋯</button></div>
+ return`<article class="ex${allDone?' alldone':''}"><div class="exh"><button class="th" data-a="how" data-e="${id}" aria-label="${T('how')}: ${esc(N)}">${thumb(libOf(e)).replace(/^<span class="th">|<\/span>$/g,'')}</button><div class="tt"><h3>${esc(N)}</h3><div class="sub">${esc(MN(m.m))} · ${nS(e)}×${esc(rng)} ${unit(m.t)} · ${restTxt(e.rest)}</div></div><button class="more" data-a="exmenu" data-e="${id}" aria-label="${T('actions')}">⋯</button></div>
  ${e._sw?`<span class="swp">${T('swToday')}</span>`:''}${e._x?`<span class="swp">${T('addedToday')}</span>`:''}${e.note?`<div class="exnote">${esc(e.note)}</div>`:''}
  <div class="prev">${esc(prev)}</div>${hint}${b?`<div class="rec">${T('record')}: ${esc(fmtSet(b.t,[b.w,b.r]))} (${dm(b.date)})</div>`:''}<div class="pr" id="pr-${id}"></div>
  <div class="colh"><span></span><span>${heads[0]}</span><span>${heads[1]}</span><span></span></div>${rowsH}
@@ -1102,10 +1105,10 @@ const vWorkout=()=>{const d=D();
  <label for="note">${T('woNote')}</label><textarea id="note" rows="2" placeholder="${T('woNotePh')}">${esc(dr._note||'')}</textarea>
  <div class="row"><button class="btn" data-a="itopen">${T('itH')}</button><button class="btn" data-a="orm">${T('ormH')}</button></div><button class="btn pri wide lg" data-a="finish">${T('finish')}</button>`};
 
-const edSub=e=>{const m=meta(e);return`${MN(m.m)} · ${e.s||1}×${rngTxt(e)} ${unit(m.t)} · ${restTxt(e.rest)}`};
+const edSub=e=>{const m=meta(e);return`${MN(m.m)} · ${nS(e)}×${rngTxt(e)} ${unit(m.t)} · ${restTxt(e.rest)}`};
 const edRow=(e,i)=>{const m=meta(e),id=esc(e.id);return`<details class="ed" data-x="${id}" ${OPEN.has(e.id)?'open':''}><summary>${thumb(libOf(e))}<span class="lt"><b>${i+1}. ${esc(nm(e.n))}</b><small>${esc(edSub(e))}</small></span></summary><div class="edb">
  <label class="full">${T('fName')}<input id="en-${id}" data-k="n" value="${esc(nm(e.n))}" autocomplete="off"></label>
- <label>${T('fSets')}<input id="es-${id}" data-k="s" inputmode="numeric" value="${e.s||''}"></label>
+ <label>${T('fSets')}<input id="es-${id}" data-k="s" inputmode="numeric" value="${nS(e)}"></label>
  <label>${m.t==='t'?T('fFromT'):m.t==='c'?T('fFromC'):T('fFromR')}<input id="el-${id}" data-k="lo" inputmode="numeric" value="${e.lo||''}"></label>
  <label>${T('fTo')}<input id="eh-${id}" data-k="hi" inputmode="numeric" value="${e.hi||''}"></label>
  <label>${T('fRest')}<input id="er-${id}" data-k="rest" inputmode="numeric" value="${e.rest||''}"></label>
@@ -1311,10 +1314,10 @@ const ACT={
    if(ri&&(c.r==null||c.r==='')&&m.t!=='c'){c.r=/^\d+([.,]\d+)?$/.test(ri.placeholder)?ri.placeholder:pr&&pr.r?pr.r:String(e.hi||e.lo||'');ri.value=c.r}
    if(!dr._start)dr._start=Date.now();wake()}
   c.d=!c.d;t.setAttribute('aria-pressed',c.d);row.classList.toggle('done',c.d);markCur();saveLocal();updStats();
-  const n=Math.max(e.s||1,rows.length);t.closest('.ex').classList.toggle('alldone',rows.length>=n&&rows.slice(0,n).every(r=>r&&r.d));
+  const n=setN(e,DR(D()));t.closest('.ex').classList.toggle('alldone',rows.length>=n&&rows.slice(0,n).every(r=>r&&r.d));
   if(c.d){if(e.rest)startRest(e.rest);const b=best(e.n),w=num(c.w),r=num(c.r),el=$('pr-'+id);if(el&&b)el.textContent=(m.t==='wr'?w>0&&e1(w,r)>b.sc+.01:m.t==='t'?r>b.r:false)?T('newPR')+fmtSet(m.t,[w,r]):''}},
  st:t=>{const id=t.dataset.e,j=+t.dataset.j,f=t.dataset.f,c=cell(id,j),inp=$((f==='w'?'w-':'r-')+id+'-'+j);if(!inp)return;const step=f==='w'?S.set.step:5;const base=c[f]!=null&&c[f]!==''?num(c[f]):num(inp.placeholder);const v=Math.max(0,Math.round((base+(+t.dataset.d)*step)*100)/100);c[f]=kg(v);inp.value=c[f];saveLocal();updStats();if(f==='w')showPl(id,v)},
- addset:t=>{const e=curEx(t.dataset.e);if(!e)return;const dr=DR(D()),a=dr[e.id]=dr[e.id]||[];while(a.length<(e.s||1))a.push({});const pv=a[a.length-1]||{};a.push({w:pv.w||'',r:''});saveLocal();render()},
+ addset:t=>{const e=curEx(t.dataset.e);if(!e)return;const dr=DR(D()),a=dr[e.id]=dr[e.id]||[],n=setN(e,dr);while(a.length<n)a.push({});a.length=n;const pv=a[a.length-1]||{};a.push({w:pv.w||'',r:''});(dr._n=dr._n||{})[e.id]=n+1;saveLocal();render()},
  asprev:t=>{const e=curEx(t.dataset.e);if(!e)return;const ls=last(e.n);if(!ls)return;const dr=DR(D()),a=dr[e.id]=dr[e.id]||[];ls.ex[e.n].forEach((x,j)=>{if(!a[j]||!a[j].d)a[j]={w:kg(x[0]),r:meta(e).t==='c'?(x[1]?kg(x[1]):''):String(x[1])}});saveLocal();render();toast(T('filled'))},
  how:t=>{const e=curEx(t.dataset.e);if(e)openSheet(nm(e.n),howHtml(libOf(e)))},
  ehow:t=>{const e=edEx(t);if(e)openSheet(nm(e.n),howHtml(libOf(e)))},
@@ -1325,7 +1328,7 @@ const ACT={
   ${e._sw?`<button class="li" data-a="unswap" data-e="${id}"><span class="lt">${T('unswap')}</span></button>`:''}
   ${!e._x&&!e._sw?`<button class="li" data-a="mnote" data-e="${id}"><span class="lt">${T('exNote')}<small>${e.note?esc(e.note):T('exNoteSub')}</small></span>${ar}</button>`:''}
   <button class="li" data-a="exprog" data-n="${esc(e.n)}"><span class="lt">${T('progRec')}</span>${ar}</button>
-  ${rows.length>(e.s||1)?`<button class="li" data-a="rmset" data-e="${id}"><span class="lt">${T('rmSet')}</span></button>`:''}
+  ${setN(e,DR(d))>1?`<button class="li" data-a="rmset" data-e="${id}"><span class="lt">${T('rmSet')}</span></button>`:''}
   <button class="li" data-a="mskip" data-e="${id}"><span class="lt">${e._x?T('rmToday'):T('skipToday')}</span></button>`)},
  mswap:t=>{const d=D(),e=curEx(t.dataset.e);if(!e)return;
   picker({title:T('swapT',nm(e.n)),f:meta(e).m,ex:[e.n],scope:'today',top:()=>`<p class="mut">${T('swapP')}</p>${e._x?'':`<div class="seg2" role="group" aria-label="${T('where')}"><button data-a="swscope" data-v="today" aria-pressed="${PK.scope==='today'}">${T('onlyToday')}</button><button data-a="swscope" data-v="prog" aria-pressed="${PK.scope==='prog'}">${T('inProg')}</button></div>`}`,
@@ -1338,7 +1341,7 @@ const ACT={
  unswap:t=>{const dr=DR(D());if(dr._swap)delete dr._swap[t.dataset.e];delete dr[t.dataset.e];saveLocal();closeSheet();render()},
  mnote:t=>{const pe=D().ex.find(z=>z.id===t.dataset.e);if(!pe)return;openSheet(T('noteT',nm(pe.n)),`<label for="exn">${T('noteL')}</label><input id="exn" value="${esc(pe.note||'')}" placeholder="${T('notePh')}" autocomplete="off"><button class="btn pri wide" data-a="mnotesave" data-e="${esc(pe.id)}">${T('save')}</button>`)},
  mnotesave:t=>{const pe=D().ex.find(z=>z.id===t.dataset.e);if(pe){pe.note=$('exn').value.trim();saveProg()}closeSheet();render()},
- rmset:t=>{const a=DR(D())[t.dataset.e];if(a&&a.length)a.pop();saveLocal();closeSheet();render()},
+ rmset:t=>{const id=t.dataset.e,e=curEx(id);if(!e)return;const dr=DR(D()),n=setN(e,dr);if(n<=1)return;const a=dr[id]||[];if(a.length>=n)a.length=n-1;(dr._n=dr._n||{})[id]=n-1;saveLocal();closeSheet();render()},
  mskip:t=>{const dr=DR(D()),e=curEx(t.dataset.e);if(!e)return;if(e._x){dr._extra=(dr._extra||[]).filter(z=>z.id!==e.id);delete dr[e.id]}else{dr._skip=dr._skip||{};dr._skip[e.id]=1}saveLocal();closeSheet();render()},
  unskip:t=>{const dr=DR(D());if(dr._skip)delete dr._skip[t.dataset.e];saveLocal();render()},
  addtoday:()=>addTodayPick(),
