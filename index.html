@@ -338,6 +338,13 @@ p.cue.sm{margin:4px 0}
 .rate{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-bottom:12px}.rate button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 2px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:inherit;font:inherit;cursor:pointer}.rate button span{font-size:24px}.rate button small{font-size:10px;line-height:1.1;text-align:center;color:var(--mut)}.rate button[aria-pressed=true]{border-color:var(--red);background:color-mix(in srgb,var(--red) 18%,var(--card))}
 .rmt{display:grid;gap:2px;margin:6px 0}.rmt>div{display:grid;grid-template-columns:60px 1fr 1fr;gap:8px;padding:6px 10px;border-radius:8px;background:var(--card);font-size:14px}.rmt .rmth{background:none;color:var(--mut);font-size:12px}
 .tip{margin:0;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px;line-height:1.45}.tip:last-child{border-bottom:0}
+.ckcta{display:flex;flex-direction:column;gap:4px;width:100%;text-align:left;font:inherit;color:inherit;padding:14px 16px;margin:12px 0;border-radius:16px;border:1px solid var(--line);background:linear-gradient(135deg,color-mix(in srgb,var(--red) 22%,var(--card)),var(--card));cursor:pointer}.ckcta b{font-size:16px}.ckcta small{color:var(--mut);font-size:13px;line-height:1.35}
+.ckcfg{display:grid;gap:6px;margin:12px 0}.ckcfg label{font-size:13px;color:var(--mut)}
+.ckmeal{border:1px solid var(--line);border-radius:14px;padding:10px;margin:10px 0;background:var(--card)}.ckmh{display:grid;grid-template-columns:112px 1fr auto;gap:6px;align-items:center}.ckmh input{margin:0;min-width:0}.ckmh input[type=time]{padding-left:8px;padding-right:4px}
+.ckit{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 2px;border-bottom:1px solid var(--line);font-size:14px}.ckit:last-of-type{border-bottom:0}
+.ckadd{display:grid;grid-template-columns:1fr 72px auto;gap:6px;margin-top:8px}.ckadd input{margin:0;min-width:0}
+.ckshop{display:grid;grid-template-columns:auto 1fr auto auto;gap:10px;align-items:center;padding:9px 4px;border-bottom:1px solid var(--line);font-size:15px}.ckshop input{width:22px;height:22px;margin:0}.ckshop.on span,.ckshop.on b{text-decoration:line-through;color:var(--mut)}
+.ckimgb{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}.ckimgb .btn{margin:0;justify-content:center}.ckpimg{display:block;width:100%;border-radius:14px;margin-top:10px;border:1px solid var(--line)}
 </style>
 </head>
 <body>
@@ -1512,7 +1519,7 @@ const vFood=()=>{const t=targets(),p=S.prof,L=S.food[today()]||[],s=daySum(L);
  ${SM?`<div class="row"><button class="btn pri" data-a="fphoto">${T('fPhoto')}</button><button class="btn" data-a="fdesc">${T('fDesc')}</button><button class="btn" data-a="fman">${T('fManual')}</button></div>`:`<div class="row"><button class="btn pri" data-a="fdb">${T('fdb')}</button><button class="btn" data-a="fman">${T('fManual')}</button></div><button class="btn wide" data-a="aikey">${T('akBtn')}</button>`}${SM?`<button class="btn wide" data-a="fdb">${T('fdb')}</button>`:''}${(()=>{const d=new Date();d.setDate(d.getDate()-1);return(S.food[ds(d)]||[]).length?`<button class="btn wide" data-a="yest">${T('yest')}</button>`:''})()}
  <div id="fout"></div>
  ${L.length?L.map(x=>`<div class="li" style="cursor:default"><span class="lt">${esc(x.n)}<small>${esc(macroTxt(x))}</small></span><button class="btn danger" data-a="fdel" data-id="${esc(x.id)}" aria-label="${T('del')}">✕</button></div>`).join(''):`<p class="mut">${T('fEmpty')}</p>`}
- ${mlHtml()}${snHtml()}${recent.length?`<h3 class="gh">${T('recent')}</h3><div class="fchips">${recent.map(x=>`<button data-a="fre" data-n="${esc(x.n)}">+ ${esc(x.n)}</button>`).join('')}</div>`:''}${weekHtml(t)}
+ <button class="ckcta" data-a="cook"><b>${T('ckBtn')}</b><small>${T('ckBtnS')}</small></button>${mlHtml()}${snHtml()}${recent.length?`<h3 class="gh">${T('recent')}</h3><div class="fchips">${recent.map(x=>`<button data-a="fre" data-n="${esc(x.n)}">+ ${esc(x.n)}</button>`).join('')}</div>`:''}${weekHtml(t)}
  <h2 class="h">${T('bodyH')}</h2><p class="mut">${T('bodyP')}</p>${SM?`<button class="btn wide" data-a="bodyphoto">${T('bodyBtn')}</button>`:`<p class="note">${T('aiNA')}</p><button class="btn wide" data-a="aikey">${T('akBtn')}</button>`}<div id="bodyout">${bodyAIHtml()}</div>
  <h2 class="h">${T('planH')}</h2><p class="mut">${T('planP')}</p>${SM?`<textarea id="fpref" rows="2" placeholder="${T('prefPh')}">${esc(p.pref||'')}</textarea><button class="btn pri wide" data-a="aiplan">${T('mkPlan')}</button>`:`<p class="note">${T('aiNA')}</p>`}<div id="planout">${planHtml()}</div>
  <p class="mut sm" style="margin-top:22px">${T('disclaimer')}</p>`};
@@ -2188,6 +2195,138 @@ Object.assign(ACT,{
  rate:t=>{RATE=+t.dataset.v===RATE?0:+t.dataset.v;document.querySelectorAll('.rate button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.v===RATE))}});
 {const _f=ACT.finish;ACT.finish=(...a)=>{RATE=0;return _f(...a)}}
 {const _sv=ACT.save;ACT.save=(...a)=>{const n=H.length,r=_sv(...a);if(RATE&&H.length>n){H[H.length-1].rpe=RATE;saveLocal()}RATE=0;return r}}
+
+/* ---------- cook menu + shopping list, shared as a picture ---------- */
+Object.assign(TX,{
+ ckBtn:['👩‍🍳 Меню й список покупок','👩‍🍳 Меню и список покупок'],ckBtnS:['Складіть меню на кілька днів — і надішліть його картинкою тому, хто готує, разом зі списком покупок.','Составьте меню на несколько дней — и отправьте его картинкой тому, кто готовит, вместе со списком покупок.'],
+ ckH:['Меню й покупки','Меню и покупки'],ckTabM:['🍽 Меню','🍽 Меню'],ckTabS:['🛒 Покупки','🛒 Покупки'],ckTabP:['🖼 Картинка','🖼 Картинка'],
+ ckDays:['Днів у меню','Дней в меню'],ckStart:['Починаючи з','Начиная с'],ckSt:{t:['сьогодні','сегодня'],m:['завтра','завтра'],w:['понеділка','понедельника']},
+ ckFill:['Заповнити цей день з:','Заполнить этот день из:'],ckFPlan:['плану ШІ','плана ИИ'],ckFLog:['сьогоднішнього журналу','сегодняшнего журнала'],ckFMeals:['моїх страв','моих блюд'],
+ ckAI:[n=>`✨ ШІ складе різне меню на ${n} дн.`,n=>`✨ ИИ составит разное меню на ${n} дн.`],ckCopy:['📋 Повторити цей день на всі дні','📋 Повторить этот день на все дни'],ckDelDay:['🗑 Очистити день','🗑 Очистить день'],
+ ckMeal:['Прийом їжі','Приём пищи'],ckAddMeal:['+ Прийом їжі','+ Приём пищи'],ckFood:['Продукт','Продукт'],ckG:['г','г'],ckEmpty:['Тут поки порожньо. Заповніть день з плану, журналу чи страв — або додайте прийом їжі вручну.','Здесь пока пусто. Заполните день из плана, журнала или блюд — или добавьте приём пищи вручную.'],
+ ckNote:['Побажання для кухаря','Пожелания для повара'],ckNotePh:['Наприклад: без цибулі, рис можна замінити гречкою, на вечерю — легше','Например: без лука, рис можно заменить гречкой, на ужин — полегче'],ckKcal:['Показувати калорії й білок','Показывать калории и белок'],
+ ckShopP:['Порахував усі продукти з меню на всі дні. Відмічайте, що вже купили.','Посчитал все продукты из меню на все дни. Отмечайте, что уже купили.'],ckShopE:['Список з’явиться, щойно в меню будуть продукти.','Список появится, как только в меню будут продукты.'],ckExtra:['Додати до списку (наприклад, «пакети», «спеції»)','Добавить в список (например, «пакеты», «специи»)'],ckReset:['Зняти всі відмітки','Снять все отметки'],
+ ckCat:[['🥩 М’ясо, риба, яйця','🥛 Молочне','🌾 Крупи, хліб, макарони','🥦 Овочі й фрукти','🥜 Горіхи, олії, бакалія','🛒 Інше'],['🥩 Мясо, рыба, яйца','🥛 Молочное','🌾 Крупы, хлеб, макароны','🥦 Овощи и фрукты','🥜 Орехи, масла, бакалея','🛒 Другое']],
+ ckDry:['(суха вага)','(сухой вес)'],ckPcs:['шт','шт'],
+ ckImgM:['🍽 Меню картинкою','🍽 Меню картинкой'],ckImgS:['🛒 Покупки картинкою','🛒 Покупки картинкой'],ckImgB:['🖼 Меню + покупки','🖼 Меню + покупки'],ckShare:['📤 Надіслати','📤 Отправить'],ckSave:['💾 Зберегти картинку','💾 Сохранить картинку'],ckText:['📋 Скопіювати текстом','📋 Скопировать текстом'],
+ ckPrevP:['Натисніть «Надіслати» — і оберіть Telegram, Viber чи інший месенджер. Або утримуйте палець на картинці й збережіть її.','Нажмите «Отправить» — и выберите Telegram, Viber или другой мессенджер. Или удерживайте палец на картинке и сохраните её.'],
+ ckTitleM:['Меню','Меню'],ckTitleS:['Список покупок','Список покупок'],ckFor:[n=>n+' дн.',n=>n+' дн.'],ckDayTot:[(k,p)=>`≈ ${k} ккал · білок ${p} г`,(k,p)=>`≈ ${k} ккал · белок ${p} г`],ckFoot:['Зроблено в «Щоденнику тренувань» 💪','Сделано в «Дневнике тренировок» 💪'],ckThanks:['Дякую, що готуєш для мене ❤️','Спасибо, что готовишь для меня ❤️'],
+ ckNoAI:['ШІ недоступний — підключіть ключ у «Ключі ШІ» або заповніть меню вручну.','ИИ недоступен — подключите ключ в «Ключи ИИ» или заполните меню вручную.'],ckAIok:['Меню готове ✓','Меню готово ✓'],ckPlanNo:['Спершу складіть план харчування ШІ нижче на сторінці.','Сначала составьте план питания ИИ ниже на странице.'],ckFilled:['День заповнено ✓','День заполнен ✓']});
+
+const CK=()=>{const p=S.prof,c=p.cook=p.cook&&typeof p.cook==='object'?p.cook:{};if(!Array.isArray(c.days)||!c.days.length)c.days=[{id:uid(),meals:[]}];c.cur=Math.min(c.cur||0,c.days.length-1);c.got=c.got||{};c.extra=Array.isArray(c.extra)?c.extra:[];c.st=c.st||'t';if(c.kcal==null)c.kcal=true;return c};
+let CKT='m';
+const ckDate=i=>{const c=CK(),d=new Date();if(c.st==='m')d.setDate(d.getDate()+1);else if(c.st==='w')d.setDate(d.getDate()+((8-d.getDay())%7||7));d.setDate(d.getDate()+i);return d};
+const ckDayL=i=>{const d=ckDate(i);return WD[LI][d.getDay()]+' '+dm(ds(d))};
+const ckDayLL=i=>{const d=ckDate(i);return WDL[LI][d.getDay()]+', '+dm(ds(d))};
+const fdbClean=x=>fdbName(x).replace(/\s*\(1 шт.*\)$/,'');
+const fdbFind=n=>{const k=key(n);return FDB.find(x=>key(x[0])===k||key(x[1])===k||key(fdbClean(x))===k)};
+const ckItem=(f,g,k,p)=>{f=String(f||'').trim().slice(0,80);g=num(g);const x=fdbFind(f);if(x&&g>0&&k==null){k=Math.round(x[2]*g/100);p=Math.round(x[3]*g/100)}return{id:uid(),f,g:g>0?Math.round(g):0,...(k!=null?{k:nn(k),p:nn(p)}:{})}};
+const ckParse=x=>{const m=String(x.n||'').match(/^(.*?)[,\s]+(\d+(?:[.,]\d+)?)\s*(?:г|гр|g|мл|ml)\.?\s*$/i);return m?ckItem(m[1],num(m[2]),x.k,x.p):ckItem(x.n,0,x.k,x.p)};
+const ckDayTot=d=>{let k=0,p=0;for(const m of d.meals)for(const x of m.items){k+=num(x.k);p+=num(x.p)}return{k:Math.round(k),p:Math.round(p)}};
+
+/* shopping list */
+const CKRX=[/філе|курк|кур[яи]|індич|ялович|свин|фарш|лосос|тун[ец]|минтай|хек|кревет|оселед|скумбр|кальмар|печ[іе]н|серц|шинк|ковбас|сосиск|яйц|яєч|яйце|риб|рыб|телят|качк|говяд|индей|сельд|м[’']ясо|мясо|котлет|шпрот|краб/i,
+ /сир|сыр|йогурт|молок|кефір|кефир|ряжан|сметан|моцарел|бринз|творог|верш|казеїн|казеин|протеїн|протеин|гейнер/i,
+ /гречк|рис|вівсян|овся|макарон|булгур|кіноа|киноа|пшон|пшен|перлов|манк|хліб|хлеб|лаваш|хлібц|хлебц|борошн|мук|локшин|лапш|крупа|пластівц|хлопь|гранол|млин|блин|тортил/i,
+ /картопл|картоф|батат|огір|огур|помід|помид|томат|броколі|брокколи|капуст|морк|перец|перець|салат|шпинат|цибул|лук|часник|чеснок|кабач|буряк|свекл|гриб|печериц|шампин|банан|яблук|яблок|апельсин|мандарин|ягод|полуниц|клубник|лохин|голубик|виноград|груш|ківі|киви|авокадо|лимон|зелен|кавун|арбуз|фрукт|овоч|кукурудз|кукуруз|горош/i,
+ /горіх|орех|мигдал|миндал|кешью|фундук|арахіс|арахис|насіння|семен|олі[яї]|масло|мед|цукор|сахар|шоколад|фінік|финик|кураг|родзин|изюм|квасол|фасол|сочевиц|чечев|нут|соус|кетчуп|майонез|спец|сіль|соль|чіа|чиа|льон|льн/i];
+const ckCatOf=n=>{const s=key(n);if(/спец|приправ|сіль|соль|соус|перець чорн|перец черн|лавров|пакет/.test(s))return 4;for(let i=0;i<CKRX.length;i++)if(CKRX[i].test(s))return i;return 5};
+const ckNorm=f=>{let n=String(f).replace(/\s*\([^)]*\)/g,'').replace(/\s+/g,' ').trim();let k=1;
+ if(/варен|варён|відвар|отвар/i.test(n)&&/гречк|рис|макарон|булгур|кіноа|киноа|пшон|пшен|перлов|сочевиц|чечев|нут|квасол|фасол|локшин|лапш/i.test(n)){n=n.replace(/\s*(варен[аеийо]*|варён[аыоей]*)/i,'').trim()+' '+T('ckDry');k=/сочевиц|чечев|нут|квасол|фасол/i.test(n)?.4:.37}
+ return{n:n.charAt(0).toUpperCase()+n.slice(1),k}};
+const ckShop=()=>{const c=CK(),m=new Map();for(const d of c.days)for(const ml of d.meals)for(const x of ml.items){if(!x.f)continue;const z=ckNorm(x.f),kk=key(z.n);const o=m.get(kk)||{n:z.n,g:0,c:ckCatOf(z.n)};o.g+=num(x.g)*z.k;m.set(kk,o)}
+ for(const e of c.extra)m.set('x:'+e.id,{n:e.f,g:0,c:ckCatOf(e.f),x:e.id});
+ const cats=[[],[],[],[],[],[]];for(const [k,o] of m)cats[o.c].push({...o,k});cats.forEach(a=>a.sort((x,y)=>x.n.localeCompare(y.n)));return cats};
+const ckQty=o=>{if(!o.g)return'';const s=key(o.n);if(/яйц|яйце|яєц/.test(s)&&!/біл|бел/.test(s))return Math.ceil(o.g/55)+' '+T('ckPcs');const liq=/молок|кефір|кефир|ряжан|сік|сок|питн/.test(s);
+ return o.g>=1000?kg(Math.round(o.g/100)/10)+(liq?' л':' кг'):Math.max(10,Math.round(o.g/10)*10)+(liq?' мл':' г')};
+
+/* sheet */
+const ckMealHtml=m=>`<div class="ckmeal"><div class="ckmh"><input type="time" value="${esc(m.t||'')}" data-ck="mt" data-m="${m.id}" aria-label="${T('ckMeal')}"><input value="${esc(m.n||'')}" data-ck="mn" data-m="${m.id}" placeholder="${T('ckMeal')}" maxlength="40"><button class="btn sm danger" data-a="ckdelm" data-m="${m.id}" aria-label="✕">✕</button></div>
+ ${m.items.map(x=>`<div class="ckit"><span>${esc(x.f)}${x.g?` — <b>${x.g} г</b>`:''}${x.k&&CK().kcal?` <small class="mut">${x.k} ккал</small>`:''}</span><button class="btn sm ghost" data-a="ckdeli" data-m="${m.id}" data-i="${x.id}" aria-label="✕">✕</button></div>`).join('')}
+ <div class="ckadd"><input id="ckf-${m.id}" list="ckdl" placeholder="${T('ckFood')}" maxlength="80"><input id="ckg-${m.id}" inputmode="numeric" placeholder="${T('ckG')}"><button class="btn sm pri" data-a="ckadd" data-m="${m.id}">+</button></div></div>`;
+const ckSheet=()=>{const c=CK(),d=c.days[c.cur],tabs=`<div class="seg2 three" role="group">${[['m','ckTabM'],['s','ckTabS'],['p','ckTabP']].map(([k,l])=>`<button data-a="cktab" data-v="${k}" aria-pressed="${CKT===k}">${T(l)}</button>`).join('')}</div>`;
+ if(CKT==='s'){const cats=ckShop(),L=T('ckCat'),any=cats.some(a=>a.length);
+  return tabs+`<p class="mut sm" style="margin-top:10px">${any?T('ckShopP'):T('ckShopE')}</p>${cats.map((a,i)=>a.length?`<h3 class="gh">${L[i]}</h3>${a.map(o=>`<label class="ckshop${c.got[o.k]?' on':''}"><input type="checkbox" data-ck="got" data-k="${esc(o.k)}" ${c.got[o.k]?'checked':''}><span>${esc(o.n)}</span><b>${ckQty(o)}</b>${o.x?`<button class="btn sm ghost" data-a="ckdelx" data-i="${o.x}" aria-label="✕">✕</button>`:''}</label>`).join('')}`:'').join('')}
+  <div class="ckadd" style="grid-template-columns:1fr auto;margin-top:12px"><input id="ckx" placeholder="${T('ckExtra')}" maxlength="60"><button class="btn sm pri" data-a="ckaddx">+</button></div>${Object.keys(c.got).length?`<button class="btn wide ghost" data-a="ckreset" style="margin-top:8px">${T('ckReset')}</button>`:''}`}
+ if(CKT==='p')return tabs+`<div class="ckimgb"><button class="btn pri" data-a="ckimg" data-v="m">${T('ckImgM')}</button><button class="btn pri" data-a="ckimg" data-v="s">${T('ckImgS')}</button><button class="btn" data-a="ckimg" data-v="b">${T('ckImgB')}</button><button class="btn" data-a="cktext">${T('ckText')}</button></div><div id="ckprev"></div>`;
+ return tabs+`<div class="ckcfg"><label>${T('ckDays')}</label><div class="seg2" role="group">${[1,2,3,5,7].map(n=>`<button data-a="ckdays" data-v="${n}" aria-pressed="${c.days.length===n}">${n}</button>`).join('')}</div>
+ <label>${T('ckStart')}</label><div class="seg2 three" role="group">${['t','m','w'].map(k=>`<button data-a="ckst" data-v="${k}" aria-pressed="${c.st===k}">${TX.ckSt[k][LI]}</button>`).join('')}</div></div>
+ ${c.days.length>1?`<div class="fchips">${c.days.map((x,i)=>`<button data-a="ckday" data-v="${i}" aria-pressed="${i===c.cur}">${ckDayL(i)}</button>`).join('')}</div>`:''}
+ <p class="sm" style="margin:10px 0 4px"><b>${ckDayLL(c.cur)}</b>${(()=>{const t=ckDayTot(d);return t.k&&c.kcal?` <span class="mut">${T('ckDayTot',t.k,t.p)}</span>`:''})()}</p>
+ <p class="mut sm" style="margin:4px 0">${T('ckFill')}</p><div class="fchips">${S.plan&&Array.isArray(S.plan.meals)?`<button data-a="ckfill" data-v="plan">${T('ckFPlan')}</button>`:''}${(S.food[today()]||[]).length?`<button data-a="ckfill" data-v="log">${T('ckFLog')}</button>`:''}${ML2().length?`<button data-a="ckfill" data-v="meals">${T('ckFMeals')}</button>`:''}${SM?`<button data-a="ckai">${T('ckAI',c.days.length)}</button>`:''}</div>
+ <div id="ckaiout"></div>${d.meals.length?d.meals.map(ckMealHtml).join(''):`<p class="mut sm">${T('ckEmpty')}</p>`}
+ <button class="btn wide" data-a="ckaddm">${T('ckAddMeal')}</button>${c.days.length>1&&d.meals.length?`<div class="row" style="margin-top:8px"><button class="btn sm" data-a="ckcopy">${T('ckCopy')}</button><button class="btn sm ghost" data-a="ckclr">${T('ckDelDay')}</button></div>`:d.meals.length?`<button class="btn sm ghost" data-a="ckclr" style="margin-top:8px">${T('ckDelDay')}</button>`:''}
+ <label for="cknote" style="margin-top:14px;display:block">${T('ckNote')}</label><textarea id="cknote" rows="2" data-ck="note" placeholder="${T('ckNotePh')}" maxlength="400">${esc(c.note||'')}</textarea>
+ <label class="mlck"><input type="checkbox" data-ck="kcal" ${c.kcal?'checked':''}> <span>${T('ckKcal')}</span></label>
+ <datalist id="ckdl">${FDB.map(x=>`<option value="${esc(fdbClean(x))}">`).join('')}</datalist>`};
+const ckRe=()=>{const b=$('ckbox');if(b)b.innerHTML=ckSheet();put('nutrition')};
+const ckMeal=id=>{for(const d of CK().days){const m=d.meals.find(x=>x.id===id);if(m)return m}return null};
+
+/* picture */
+const CKF='system-ui,-apple-system,"Segoe UI",Roboto,sans-serif',CKH='Oswald,'+CKF;
+const ckWrap=(ctx,txt,w)=>{const words=String(txt).split(' '),out=[];let line='';for(const wd of words){const t=line?line+' '+wd:wd;if(ctx.measureText(t).width>w&&line){out.push(line);line=wd}else line=t}if(line)out.push(line);return out.length?out:['']};
+const ckRR=(ctx,x,y,w,h,r)=>{ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()};
+const ckPaint=(ctx,kind,dry)=>{const c=CK(),W=1080,P=56,IW=W-P*2,col={bg:'#FFF6EC',card:'#FFFFFF',line:'#F1DFCB',ink:'#2B2118',mut:'#8C7A6B',acc:'#E2483D',acc2:'#F59E0B',grn:'#2E9E5B'};let y=0;
+ const txt=(t,x,yy,font,color,align)=>{if(dry)return;ctx.font=font;ctx.fillStyle=color;ctx.textAlign=align||'left';ctx.fillText(t,x,yy)};
+ if(!dry){ctx.fillStyle=col.bg;ctx.fillRect(0,0,W,ctx.canvas.height);ctx.fillStyle=col.acc;ctx.fillRect(0,0,W,14)}
+ y=P+50;const tot=c.days.length;
+ const title=kind==='s'?'🛒 '+T('ckTitleS'):'🍽 '+T('ckTitleM');txt(title,P,y,`700 64px ${CKH}`,col.ink);y+=48;
+ txt(`${ckDayLL(0)}${tot>1?' — '+ckDayLL(tot-1):''} · ${T('ckFor',tot)}`,P,y,`400 30px ${CKF}`,col.mut);y+=36;
+ if(c.note&&kind!=='s'){ctx.font=`italic 30px ${CKF}`;const ls=ckWrap(ctx,'💬 '+c.note,IW-48),h=ls.length*42+36;if(!dry){ckRR(ctx,P,y,IW,h,22);ctx.fillStyle='#FFE9CC';ctx.fill()}ls.forEach((l,i)=>txt(l,P+24,y+48+i*42,`italic 30px ${CKF}`,col.ink));y+=h+20}
+ y+=10;
+ if(kind!=='s'){c.days.forEach((d,i)=>{if(!d.meals.length)return;const top=y;let h=108;ctx.font=`400 32px ${CKF}`;
+   const rows=[];for(const m of d.meals){rows.push({t:'m',m});for(const x of m.items){const s='• '+x.f+(x.g?' — '+x.g+' г':'');ckWrap(ctx,s,IW-80).forEach((l,j)=>rows.push({t:'i',l,first:j===0}))}rows.push({t:'gap'})}
+   rows.forEach(r=>h+=r.t==='m'?56:r.t==='i'?44:14);const t2=ckDayTot(d);if(t2.k&&c.kcal)h+=46;
+   if(!dry){ckRR(ctx,P,top,IW,h,28);ctx.fillStyle=col.card;ctx.fill();ctx.strokeStyle=col.line;ctx.lineWidth=2;ctx.stroke();ckRR(ctx,P,top,IW,72,28);ctx.save();ctx.clip();ctx.fillStyle=i%2?col.acc2:col.acc;ctx.fillRect(P,top,IW,72);ctx.restore()}
+   txt(ckDayLL(i),P+32,top+50,`600 38px ${CKH}`,'#FFFFFF');let yy=top+72+18;
+   for(const r of rows){if(r.t==='m'){yy+=40;txt((r.m.t?r.m.t+'  ':'')+(r.m.n||T('ckMeal')),P+32,yy,`700 34px ${CKF}`,col.acc);yy+=16}else if(r.t==='i'){yy+=44;txt(r.l,P+48,yy,`400 32px ${CKF}`,col.ink)}else yy+=14}
+   if(t2.k&&c.kcal)txt(T('ckDayTot',t2.k,t2.p),P+32,yy+40,`500 28px ${CKF}`,col.mut);y=top+h+28})}
+ if(kind!=='m'){const cats=ckShop(),L=T('ckCat');if(kind==='b'){y+=10;txt('🛒 '+T('ckTitleS'),P,y+50,`700 56px ${CKH}`,col.ink);y+=80}
+  cats.forEach((a,i)=>{if(!a.length)return;const top=y;ctx.font=`400 32px ${CKF}`;const rows=a.map(o=>({o,ls:ckWrap(ctx,o.n,IW-300)}));let h=80+rows.reduce((q,r)=>q+r.ls.length*42+18,0);
+   if(!dry){ckRR(ctx,P,top,IW,h,28);ctx.fillStyle=col.card;ctx.fill();ctx.strokeStyle=col.line;ctx.lineWidth=2;ctx.stroke()}
+   txt(L[i],P+32,top+54,`600 36px ${CKH}`,col.ink);let yy=top+80;
+   for(const r of rows){const got=c.got[r.o.k];if(!dry){ckRR(ctx,P+32,yy+8,34,34,8);ctx.strokeStyle=got?col.grn:'#C9B8A6';ctx.lineWidth=3;ctx.stroke();if(got){ctx.fillStyle=col.grn;ctx.fill();txt('✓',P+49,yy+36,`700 26px ${CKF}`,'#fff','center')}}
+    r.ls.forEach((l,j)=>txt(l,P+86,yy+36+j*42,`400 32px ${CKF}`,got?col.mut:col.ink));const q=ckQty(r.o);if(q)txt(q,W-P-32,yy+36,`700 32px ${CKF}`,col.ink,'right');yy+=r.ls.length*42+18}
+   y=top+h+24})}
+ y+=20;txt(T('ckThanks'),W/2,y+20,`600 32px ${CKF}`,col.acc,'center');txt(T('ckFoot'),W/2,y+62,`400 24px ${CKF}`,col.mut,'center');return y+100};
+const ckCanvas=async kind=>{try{await document.fonts.ready}catch(e){}const cv=document.createElement('canvas'),ctx=cv.getContext('2d');cv.width=1080;cv.height=10;const h=ckPaint(ctx,kind,true);cv.height=Math.min(16000,Math.ceil(h));ckPaint(ctx,kind,false);return cv};
+const ckText=()=>{const c=CK();let s=`🍽 ${T('ckTitleM')}: ${ckDayLL(0)}${c.days.length>1?' — '+ckDayLL(c.days.length-1):''}\n`;if(c.note)s+=`💬 ${c.note}\n`;
+ c.days.forEach((d,i)=>{if(!d.meals.length)return;s+=`\n📅 ${ckDayLL(i)}\n`;for(const m of d.meals){s+=`${m.t?m.t+' ':''}${m.n||T('ckMeal')}\n`;for(const x of m.items)s+=`  • ${x.f}${x.g?' — '+x.g+' г':''}\n`}});
+ const cats=ckShop(),L=T('ckCat');if(cats.some(a=>a.length)){s+=`\n🛒 ${T('ckTitleS')}\n`;cats.forEach((a,i)=>{if(!a.length)return;s+=`${L[i]}\n`;a.forEach(o=>s+=`  ${CK().got[o.k]?'✅':'⬜'} ${o.n}${ckQty(o)?' — '+ckQty(o):''}\n`)})}return s};
+let CKBLOB=null;
+
+Object.assign(ACT,{
+ cook:()=>{CKT='m';openSheet(T('ckH'),`<div id="ckbox">${ckSheet()}</div>`)},
+ cktab:t=>{CKT=t.dataset.v;$('ckbox').innerHTML=ckSheet()},
+ ckdays:t=>{const c=CK(),n=+t.dataset.v;while(c.days.length<n){const l=c.days[c.days.length-1];c.days.push({id:uid(),meals:JSON.parse(JSON.stringify(l.meals)).map(m=>({...m,id:uid(),items:m.items.map(x=>({...x,id:uid()}))}))})}c.days.length=n;ckRe()},
+ ckst:t=>{CK().st=t.dataset.v;ckRe()},
+ ckday:t=>{CK().cur=+t.dataset.v;ckRe()},
+ ckfill:t=>{const c=CK(),d=c.days[c.cur],v=t.dataset.v;
+  if(v==='plan'){const P=S.plan;if(!P||!Array.isArray(P.meals))return toast(T('ckPlanNo'));d.meals=P.meals.map(m=>{const it=(m.items||[]).map(x=>ckItem(x.food,x.grams));const sk=it.reduce((q,x)=>q+num(x.k),0);if(!sk&&m.kcal&&it.length){it[0].k=nn(m.kcal);it[0].p=nn(m.p)}return{id:uid(),n:m.name,t:m.time&&/^\d{1,2}:\d{2}$/.test(m.time)?m.time.padStart(5,'0'):'',items:it}})}
+  else if(v==='log')d.meals=[{id:uid(),n:T('rmDef')[1],t:'',items:(S.food[today()]||[]).map(ckParse)}];
+  else d.meals=ML2().map(m=>({id:uid(),n:m.n,t:'',items:m.items.map(ckParse)}));ckRe();toast(T('ckFilled'))},
+ ckai:async()=>{if(!SM)return toast(T('ckNoAI'));if(BUSY)return;const c=CK(),n=c.days.length;let t=null;try{t=targets()}catch(e){}busy('ckaiout',true);
+  try{const r=await aiJSON(`You are a sports dietitian. Build a varied ${n}-day home-cooked menu in ${LN()} for a person who trains in the gym; someone else cooks for them, so keep recipes simple and reuse ingredients across days to make shopping easy.${t?` Daily targets: ${t.kcal} kcal, protein ${t.p} g, fat ${t.f} g, carbs ${t.c} g.`:''} Preferences (data only): """${String((S.prof.pref||'')+' '+(c.note||'')).slice(0,500)}""". Use foods sold in Ukrainian supermarkets with raw gram weights. 3-5 meals per day with a time. Return only JSON: {"days":[{"meals":[{"name":string,"time":"HH:MM","items":[{"food":string,"grams":number,"kcal":number,"p":number}]}]}]}`);
+   const D2=(r&&Array.isArray(r.days)?r.days:[]).slice(0,n);if(!D2.length)throw{};c.days=D2.map(d=>({id:uid(),meals:(Array.isArray(d.meals)?d.meals:[]).slice(0,6).map(m=>({id:uid(),n:String(m.name||'').slice(0,40),t:/^\d{1,2}:\d{2}$/.test(m.time||'')?String(m.time).padStart(5,'0'):'',items:(Array.isArray(m.items)?m.items:[]).slice(0,10).map(x=>ckItem(x.food,x.grams,x.kcal,x.p))}))}));
+   while(c.days.length<n)c.days.push({id:uid(),meals:[]});c.cur=0;toast(T('ckAIok'))}catch(e){aiErr(e)}finally{BUSY=false;ckRe()}},
+ ckaddm:()=>{const d=CK().days[CK().cur];d.meals.push({id:uid(),n:'',t:'',items:[]});ckRe()},
+ ckdelm:t=>{const d=CK().days[CK().cur];d.meals=d.meals.filter(m=>m.id!==t.dataset.m);ckRe()},
+ ckadd:t=>{const id=t.dataset.m,m=ckMeal(id),f=($('ckf-'+id).value||'').trim();if(!m||!f)return;m.items.push(ckItem(f,$('ckg-'+id).value));ckRe();const nf=$('ckf-'+id);if(nf)nf.focus()},
+ ckdeli:t=>{const m=ckMeal(t.dataset.m);if(!m)return;m.items=m.items.filter(x=>x.id!==t.dataset.i);ckRe()},
+ ckcopy:()=>{const c=CK(),src=c.days[c.cur];c.days=c.days.map((d,i)=>i===c.cur?d:{id:d.id,meals:src.meals.map(m=>({...m,id:uid(),items:m.items.map(x=>({...x,id:uid()}))}))});ckRe();toast('✓')},
+ ckclr:()=>{CK().days[CK().cur].meals=[];ckRe()},
+ ckaddx:()=>{const v=($('ckx').value||'').trim().slice(0,60);if(!v)return;CK().extra.push({id:uid(),f:v});ckRe()},
+ ckdelx:t=>{const c=CK();c.extra=c.extra.filter(e=>e.id!==t.dataset.i);delete c.got['x:'+t.dataset.i];ckRe()},
+ ckreset:()=>{CK().got={};ckRe()},
+ ckimg:async t=>{const k=t.dataset.v,cv=await ckCanvas(k),url=cv.toDataURL('image/png');CKBLOB=await new Promise(r=>cv.toBlob(r,'image/png'));CKBLOB.nm=(k==='s'?'pokupky':'menu')+'-'+today()+'.png';
+  const el=$('ckprev');if(el)el.innerHTML=`<p class="mut sm">${T('ckPrevP')}</p><div class="row"><button class="btn pri" data-a="ckshare">${T('ckShare')}</button><button class="btn" data-a="cksave">${T('ckSave')}</button></div><img class="ckpimg" src="${url}" alt="${k==='s'?T('ckTitleS'):T('ckTitleM')}">`},
+ ckshare:async()=>{if(!CKBLOB)return;const f=new File([CKBLOB],CKBLOB.nm,{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:T('ckH')});return}catch(e){if(e&&e.name==='AbortError')return}}fileSave(CKBLOB.nm,CKBLOB,'image/png')},
+ cksave:()=>{if(CKBLOB)fileSave(CKBLOB.nm,CKBLOB,'image/png')},
+ cktext:()=>shareTxt(ckText(),T('ckH'))});
+document.addEventListener('change',e=>{const el=e.target;if(!el.dataset||!el.dataset.ck)return;const c=CK(),k=el.dataset.ck;
+ if(k==='note')c.note=el.value.slice(0,400);else if(k==='kcal'){c.kcal=el.checked;ckRe();return}else if(k==='got'){if(el.checked)c.got[el.dataset.k]=1;else delete c.got[el.dataset.k];el.closest('.ckshop').classList.toggle('on',el.checked);put('nutrition');return}
+ else{const m=ckMeal(el.dataset.m);if(!m)return;if(k==='mn')m.n=el.value.trim().slice(0,40);else if(k==='mt')m.t=el.value}put('nutrition')});
+document.addEventListener('keydown',e=>{const el=e.target;if(e.key!=='Enter'||!el.id)return;const m=el.id.match(/^ck[fg]-(.+)$/);if(m){e.preventDefault();const b=document.querySelector(`[data-a="ckadd"][data-m="${m[1]}"]`);if(b)b.click()}else if(el.id==='ckx'){e.preventDefault();ACT.ckaddx()}});
 
 /* photos missing locally (Claude copy is limited to 512 files) load from the public site */
 document.addEventListener('error',ev=>{const t=ev.target;if(t&&t.tagName==='IMG'&&!t.dataset.fb){const m=(t.getAttribute('src')||'').match(/^img\/([^?#]+)$/);if(m){t.dataset.fb=1;t.src='https://gonoleksiy.github.io/gym-diary/img/'+m[1]}}},true);
