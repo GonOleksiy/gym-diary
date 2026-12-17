@@ -2207,7 +2207,7 @@ Object.assign(TX,{
  ckNote:['Побажання для кухаря','Пожелания для повара'],ckNotePh:['Наприклад: без цибулі, рис можна замінити гречкою, на вечерю — легше','Например: без лука, рис можно заменить гречкой, на ужин — полегче'],ckKcal:['Показувати калорії й білок','Показывать калории и белок'],
  ckShopP:['Порахував усі продукти з меню на всі дні. Відмічайте, що вже купили.','Посчитал все продукты из меню на все дни. Отмечайте, что уже купили.'],ckShopE:['Список з’явиться, щойно в меню будуть продукти.','Список появится, как только в меню будут продукты.'],ckExtra:['Додати до списку (наприклад, «пакети», «спеції»)','Добавить в список (например, «пакеты», «специи»)'],ckReset:['Зняти всі відмітки','Снять все отметки'],
  ckCat:[['🥩 М’ясо, риба, яйця','🥛 Молочне','🌾 Крупи, хліб, макарони','🥦 Овочі й фрукти','🥜 Горіхи, олії, бакалія','🛒 Інше'],['🥩 Мясо, рыба, яйца','🥛 Молочное','🌾 Крупы, хлеб, макароны','🥦 Овощи и фрукты','🥜 Орехи, масла, бакалея','🛒 Другое']],
- ckDry:['(суха вага)','(сухой вес)'],ckPcs:['шт','шт'],
+ ckDry:['(суха вага)','(сухой вес)'],ckPages:[n=>`Меню велике, тож я розбив його на ${n} ${n<5?'картинки':'картинок'}, щоб месенджер не зіпсував якість.`,n=>`Меню большое, поэтому я разбил его на ${n} ${n<5?'картинки':'картинок'}, чтобы мессенджер не испортил качество.`],ckPcs:['шт','шт'],
  ckImgM:['🍽 Меню картинкою','🍽 Меню картинкой'],ckImgS:['🛒 Покупки картинкою','🛒 Покупки картинкой'],ckImgB:['🖼 Меню + покупки','🖼 Меню + покупки'],ckShare:['📤 Надіслати','📤 Отправить'],ckSave:['💾 Зберегти картинку','💾 Сохранить картинку'],ckText:['📋 Скопіювати текстом','📋 Скопировать текстом'],
  ckPrevP:['Натисніть «Надіслати» — і оберіть Telegram, Viber чи інший месенджер. Або утримуйте палець на картинці й збережіть її.','Нажмите «Отправить» — и выберите Telegram, Viber или другой мессенджер. Или удерживайте палец на картинке и сохраните её.'],
  ckTitleM:['Меню','Меню'],ckTitleS:['Список покупок','Список покупок'],ckFor:[n=>n+' дн.',n=>n+' дн.'],ckDayTot:[(k,p)=>`≈ ${k} ккал · білок ${p} г`,(k,p)=>`≈ ${k} ккал · белок ${p} г`],ckFoot:['Зроблено в «Щоденнику тренувань» 💪','Сделано в «Дневнике тренировок» 💪'],ckThanks:['Дякую, що готуєш для мене ❤️','Спасибо, что готовишь для меня ❤️'],
@@ -2266,34 +2266,42 @@ const ckMeal=id=>{for(const d of CK().days){const m=d.meals.find(x=>x.id===id);i
 const CKF='system-ui,-apple-system,"Segoe UI",Roboto,sans-serif',CKH='Oswald,'+CKF;
 const ckWrap=(ctx,txt,w)=>{const words=String(txt).split(' '),out=[];let line='';for(const wd of words){const t=line?line+' '+wd:wd;if(ctx.measureText(t).width>w&&line){out.push(line);line=wd}else line=t}if(line)out.push(line);return out.length?out:['']};
 const ckRR=(ctx,x,y,w,h,r)=>{ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()};
-const ckPaint=(ctx,kind,dry)=>{const c=CK(),W=1080,P=56,IW=W-P*2,col={bg:'#FFF6EC',card:'#FFFFFF',line:'#F1DFCB',ink:'#2B2118',mut:'#8C7A6B',acc:'#E2483D',acc2:'#F59E0B',grn:'#2E9E5B'};let y=0;
+const ckPaint=(ctx,kind,dry)=>{const c=CK(),W=1080,P=56,IW=W-P*2,col={bg:'#FFF6EC',card:'#FFFFFF',line:'#F1DFCB',ink:'#2B2118',mut:'#8C7A6B',acc:'#E2483D',acc2:'#F59E0B',grn:'#2E9E5B'};let y=0;if(dry){CKBR=[];CKBS=[]}const br=(v,k)=>{if(dry)(k?CKBS:CKBR).push(Math.round(v))};
  const txt=(t,x,yy,font,color,align)=>{if(dry)return;ctx.font=font;ctx.fillStyle=color;ctx.textAlign=align||'left';ctx.fillText(t,x,yy)};
  if(!dry){ctx.fillStyle=col.bg;ctx.fillRect(0,0,W,ctx.canvas.height);ctx.fillStyle=col.acc;ctx.fillRect(0,0,W,14)}
  y=P+50;const tot=c.days.length;
  const title=kind==='s'?'🛒 '+T('ckTitleS'):'🍽 '+T('ckTitleM');txt(title,P,y,`700 64px ${CKH}`,col.ink);y+=48;
  txt(`${ckDayLL(0)}${tot>1?' — '+ckDayLL(tot-1):''} · ${T('ckFor',tot)}`,P,y,`400 30px ${CKF}`,col.mut);y+=36;
  if(c.note&&kind!=='s'){ctx.font=`italic 30px ${CKF}`;const ls=ckWrap(ctx,'💬 '+c.note,IW-48),h=ls.length*42+36;if(!dry){ckRR(ctx,P,y,IW,h,22);ctx.fillStyle='#FFE9CC';ctx.fill()}ls.forEach((l,i)=>txt(l,P+24,y+48+i*42,`italic 30px ${CKF}`,col.ink));y+=h+20}
- y+=10;
+ y+=10;br(y-4,1);
  if(kind!=='s'){c.days.forEach((d,i)=>{if(!d.meals.length)return;const top=y;let h=108;ctx.font=`400 32px ${CKF}`;
    const rows=[];for(const m of d.meals){rows.push({t:'m',m});for(const x of m.items){const s='• '+x.f+(x.g?' — '+x.g+' г':'');ckWrap(ctx,s,IW-80).forEach((l,j)=>rows.push({t:'i',l,first:j===0}))}rows.push({t:'gap'})}
    rows.forEach(r=>h+=r.t==='m'?56:r.t==='i'?44:14);const t2=ckDayTot(d);if(t2.k&&c.kcal)h+=46;
    if(!dry){ckRR(ctx,P,top,IW,h,28);ctx.fillStyle=col.card;ctx.fill();ctx.strokeStyle=col.line;ctx.lineWidth=2;ctx.stroke();ckRR(ctx,P,top,IW,72,28);ctx.save();ctx.clip();ctx.fillStyle=i%2?col.acc2:col.acc;ctx.fillRect(P,top,IW,72);ctx.restore()}
    txt(ckDayLL(i),P+32,top+50,`600 38px ${CKH}`,'#FFFFFF');let yy=top+72+18;
-   for(const r of rows){if(r.t==='m'){yy+=40;txt((r.m.t?r.m.t+'  ':'')+(r.m.n||T('ckMeal')),P+32,yy,`700 34px ${CKF}`,col.acc);yy+=16}else if(r.t==='i'){yy+=44;txt(r.l,P+48,yy,`400 32px ${CKF}`,col.ink)}else yy+=14}
-   if(t2.k&&c.kcal)txt(T('ckDayTot',t2.k,t2.p),P+32,yy+40,`500 28px ${CKF}`,col.mut);y=top+h+28})}
- if(kind!=='m'){const cats=ckShop(),L=T('ckCat');if(kind==='b'){y+=10;txt('🛒 '+T('ckTitleS'),P,y+50,`700 56px ${CKH}`,col.ink);y+=80}
+   rows.forEach((r,ri)=>{if(ri>0&&r.t!=='gap')br(yy+12);if(r.t==='m'){yy+=40;txt((r.m.t?r.m.t+'  ':'')+(r.m.n||T('ckMeal')),P+32,yy,`700 34px ${CKF}`,col.acc);yy+=16}else if(r.t==='i'){yy+=44;txt(r.l,P+48,yy,`400 32px ${CKF}`,col.ink)}else yy+=14});
+   if(t2.k&&c.kcal)txt(T('ckDayTot',t2.k,t2.p),P+32,yy+40,`500 28px ${CKF}`,col.mut);y=top+h+28;br(y-14,1)})}
+ if(kind!=='m'){const cats=ckShop(),L=T('ckCat');if(kind==='b'){br(y,1);y+=10;txt('🛒 '+T('ckTitleS'),P,y+50,`700 56px ${CKH}`,col.ink);y+=80}
   cats.forEach((a,i)=>{if(!a.length)return;const top=y;ctx.font=`400 32px ${CKF}`;const rows=a.map(o=>({o,ls:ckWrap(ctx,o.n,IW-300)}));let h=80+rows.reduce((q,r)=>q+r.ls.length*42+18,0);
    if(!dry){ckRR(ctx,P,top,IW,h,28);ctx.fillStyle=col.card;ctx.fill();ctx.strokeStyle=col.line;ctx.lineWidth=2;ctx.stroke()}
    txt(L[i],P+32,top+54,`600 36px ${CKH}`,col.ink);let yy=top+80;
-   for(const r of rows){const got=c.got[r.o.k];if(!dry){ckRR(ctx,P+32,yy+8,34,34,8);ctx.strokeStyle=got?col.grn:'#C9B8A6';ctx.lineWidth=3;ctx.stroke();if(got){ctx.fillStyle=col.grn;ctx.fill();txt('✓',P+49,yy+36,`700 26px ${CKF}`,'#fff','center')}}
-    r.ls.forEach((l,j)=>txt(l,P+86,yy+36+j*42,`400 32px ${CKF}`,got?col.mut:col.ink));const q=ckQty(r.o);if(q)txt(q,W-P-32,yy+36,`700 32px ${CKF}`,col.ink,'right');yy+=r.ls.length*42+18}
-   y=top+h+24})}
- y+=20;txt(T('ckThanks'),W/2,y+20,`600 32px ${CKF}`,col.acc,'center');txt(T('ckFoot'),W/2,y+62,`400 24px ${CKF}`,col.mut,'center');return y+100};
-const ckCanvas=async kind=>{try{await document.fonts.ready}catch(e){}const cv=document.createElement('canvas'),ctx=cv.getContext('2d');cv.width=1080;cv.height=10;const h=ckPaint(ctx,kind,true);cv.height=Math.min(16000,Math.ceil(h));ckPaint(ctx,kind,false);return cv};
+   rows.forEach((r,ri)=>{if(ri>0)br(yy+4);const got=c.got[r.o.k];if(!dry){ckRR(ctx,P+32,yy+8,34,34,8);ctx.strokeStyle=got?col.grn:'#C9B8A6';ctx.lineWidth=3;ctx.stroke();if(got){ctx.fillStyle=col.grn;ctx.fill();txt('✓',P+49,yy+36,`700 26px ${CKF}`,'#fff','center')}}
+    r.ls.forEach((l,j)=>txt(l,P+86,yy+36+j*42,`400 32px ${CKF}`,got?col.mut:col.ink));const q=ckQty(r.o);if(q)txt(q,W-P-32,yy+36,`700 32px ${CKF}`,col.ink,'right');yy+=r.ls.length*42+18});
+   y=top+h+24;br(y-12,1)})}
+ br(y,1);y+=20;txt(T('ckThanks'),W/2,y+20,`600 32px ${CKF}`,col.acc,'center');txt(T('ckFoot'),W/2,y+62,`400 24px ${CKF}`,col.mut,'center');return y+100};
+const ckCanvas=async kind=>{try{await document.fonts.ready}catch(e){}const cv=document.createElement('canvas'),ctx=cv.getContext('2d');cv.width=1080;cv.height=10;const h=ckPaint(ctx,kind,true);cv.height=Math.min(15000,Math.ceil(h));ckPaint(ctx,kind,false);return cv};
+const CKPG=1800;
+const ckPages=async kind=>{const cv=await ckCanvas(kind),H=cv.height,cuts=[];let st=0;
+ while(H-st>CKPG+160){const sc=CKBS.filter(v=>v>st+CKPG*.55&&v<=st+CKPG),c2=sc.length?sc:CKBR.concat(CKBS).filter(v=>v>st+500&&v<=st+CKPG);const e=c2.length?Math.max(...c2):st+CKPG;cuts.push([st,e]);st=e}cuts.push([st,H]);
+ if(cuts.length===1)return[cv];
+ return cuts.map(([a,b],i)=>{const top=i?40:0,pc=document.createElement('canvas'),x=pc.getContext('2d');pc.width=1080;pc.height=b-a+top+64;
+  x.fillStyle='#FFF6EC';x.fillRect(0,0,1080,pc.height);if(i){x.fillStyle='#E2483D';x.fillRect(0,0,1080,14)}
+  x.drawImage(cv,0,a,1080,b-a,0,top,1080,b-a);x.font=`600 26px ${CKF}`;x.fillStyle='#8C7A6B';x.textAlign='right';x.fillText(`${i+1} / ${cuts.length}`,1080-56,pc.height-24);return pc})};
+let CKBR=[],CKBS=[];
 const ckText=()=>{const c=CK();let s=`🍽 ${T('ckTitleM')}: ${ckDayLL(0)}${c.days.length>1?' — '+ckDayLL(c.days.length-1):''}\n`;if(c.note)s+=`💬 ${c.note}\n`;
  c.days.forEach((d,i)=>{if(!d.meals.length)return;s+=`\n📅 ${ckDayLL(i)}\n`;for(const m of d.meals){s+=`${m.t?m.t+' ':''}${m.n||T('ckMeal')}\n`;for(const x of m.items)s+=`  • ${x.f}${x.g?' — '+x.g+' г':''}\n`}});
  const cats=ckShop(),L=T('ckCat');if(cats.some(a=>a.length)){s+=`\n🛒 ${T('ckTitleS')}\n`;cats.forEach((a,i)=>{if(!a.length)return;s+=`${L[i]}\n`;a.forEach(o=>s+=`  ${CK().got[o.k]?'✅':'⬜'} ${o.n}${ckQty(o)?' — '+ckQty(o):''}\n`)})}return s};
-let CKBLOB=null;
+let CKBLOB=null,CKBLOBS=[];
 
 Object.assign(ACT,{
  cook:()=>{CKT='m';openSheet(T('ckH'),`<div id="ckbox">${ckSheet()}</div>`)},
@@ -2318,10 +2326,11 @@ Object.assign(ACT,{
  ckaddx:()=>{const v=($('ckx').value||'').trim().slice(0,60);if(!v)return;CK().extra.push({id:uid(),f:v});ckRe()},
  ckdelx:t=>{const c=CK();c.extra=c.extra.filter(e=>e.id!==t.dataset.i);delete c.got['x:'+t.dataset.i];ckRe()},
  ckreset:()=>{CK().got={};ckRe()},
- ckimg:async t=>{const k=t.dataset.v,cv=await ckCanvas(k),url=cv.toDataURL('image/png');CKBLOB=await new Promise(r=>cv.toBlob(r,'image/png'));CKBLOB.nm=(k==='s'?'pokupky':'menu')+'-'+today()+'.png';
-  const el=$('ckprev');if(el)el.innerHTML=`<p class="mut sm">${T('ckPrevP')}</p><div class="row"><button class="btn pri" data-a="ckshare">${T('ckShare')}</button><button class="btn" data-a="cksave">${T('ckSave')}</button></div><img class="ckpimg" src="${url}" alt="${k==='s'?T('ckTitleS'):T('ckTitleM')}">`},
- ckshare:async()=>{if(!CKBLOB)return;const f=new File([CKBLOB],CKBLOB.nm,{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:T('ckH')});return}catch(e){if(e&&e.name==='AbortError')return}}fileSave(CKBLOB.nm,CKBLOB,'image/png')},
- cksave:()=>{if(CKBLOB)fileSave(CKBLOB.nm,CKBLOB,'image/png')},
+ ckimg:async t=>{const k=t.dataset.v,el=$('ckprev');if(el)el.innerHTML=`<p class="aiwait">…</p>`;const pgs=await ckPages(k),nm=(k==='s'?'pokupky':'menu')+'-'+today();
+  CKBLOBS=[];for(let i=0;i<pgs.length;i++){const bl=await new Promise(r=>pgs[i].toBlob(r,'image/png'));bl.nm=nm+(pgs.length>1?'-'+(i+1):'')+'.png';CKBLOBS.push(bl)}CKBLOB=CKBLOBS[0];
+  const alt=k==='s'?T('ckTitleS'):T('ckTitleM');if(el)el.innerHTML=`<p class="mut sm">${pgs.length>1?T('ckPages',pgs.length)+' ':''}${T('ckPrevP')}</p><div class="row"><button class="btn pri" data-a="ckshare">${T('ckShare')}</button><button class="btn" data-a="cksave">${T('ckSave')}</button></div>${CKBLOBS.map((b,i)=>`<img class="ckpimg" src="${URL.createObjectURL(b)}" alt="${alt} ${i+1}">`).join('')}`},
+ ckshare:async()=>{if(!CKBLOBS.length)return;const fs=CKBLOBS.map(b=>new File([b],b.nm,{type:'image/png'}));if(navigator.canShare&&navigator.canShare({files:fs})){try{await navigator.share({files:fs,title:T('ckH')});return}catch(e){if(e&&e.name==='AbortError')return}}ACT.cksave()},
+ cksave:async()=>{for(const b of CKBLOBS){fileSave(b.nm,b,'image/png');await new Promise(r=>setTimeout(r,400))}},
  cktext:()=>shareTxt(ckText(),T('ckH'))});
 document.addEventListener('change',e=>{const el=e.target;if(!el.dataset||!el.dataset.ck)return;const c=CK(),k=el.dataset.ck;
  if(k==='note')c.note=el.value.slice(0,400);else if(k==='kcal'){c.kcal=el.checked;ckRe();return}else if(k==='got'){if(el.checked)c.got[el.dataset.k]=1;else delete c.got[el.dataset.k];el.closest('.ckshop').classList.toggle('on',el.checked);put('nutrition');return}
